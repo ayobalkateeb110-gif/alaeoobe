@@ -8,7 +8,7 @@ class Cfg {
   static const String workingHours = 'يومياً من 9:00 صباحاً حتى 10:00 مساءً';
 
   /// ضع UID حساب المالك هنا بعد إنشائه في Firebase Authentication
-  static const String adminUid = 'ضع_هنا_UID_المالك';
+  static const String adminUid = 'By1gwyAhuvP1xSX6M4mGDaIvvEn1';
 
   /// سعر الصرف الافتراضي (ل.س لكل 1 دولار) قبل المزامنة من لوحة المالك
   static const double defaultExchangeRate = 11500;
