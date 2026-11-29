@@ -1,7 +1,7 @@
 name: ayoubi_app
 description: تطبيق مركز الأيوبي للاتصالات
 publish_to: none
-version: 1.3.0+4
+version: 1.5.0+6
 environment:
   sdk: ">=3.3.0 <4.0.0"
 dependencies:
@@ -13,9 +13,11 @@ dependencies:
   firebase_core: any
   firebase_auth: any
   cloud_firestore: any
+  firebase_messaging: any
 flutter:
   uses-material-design: true
   assets:
     - assets/phones.txt
     - assets/screens.txt
     - assets/services.txt
+    - google_fonts/

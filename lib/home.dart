@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'data.dart';
 import 'screens.dart';
 import 'account.dart';
+import 'item.dart';
 import 'search.dart';
 
 /// رسم الهاتف في البطاقة الرئيسية (بدون صور خارجية)
@@ -43,6 +44,60 @@ class HomePage extends StatelessWidget {
         ])),
       );
 
+  Widget _banners(BuildContext c) {
+    final b = Store.banners;
+    if (b.isEmpty) return const SizedBox.shrink();
+    const cols = [[C.brand, C.deep], [C.hot, Color(0xFFB8340B)], [C.ok, Color(0xFF0A6B45)]];
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: SizedBox(height: 96, child: PageView(controller: PageController(viewportFraction: .92), children: [
+        for (var i = 0; i < b.length; i++)
+          Padding(padding: const EdgeInsetsDirectional.only(end: 10), child: Panel(
+            r: 24, pad: const EdgeInsets.all(18), grad: LinearGradient(colors: cols[i % 3]), onTap: () => go(1),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+              T('${b[i]['t'] ?? ''}', z: 18, w: FontWeight.w800, c: Colors.white),
+              T('${b[i]['s'] ?? ''}', z: 12, c: Colors.white70),
+            ]),
+          )),
+      ])),
+    );
+  }
+
+  Widget _card(BuildContext c, Item x) => Padding(
+        padding: const EdgeInsetsDirectional.only(end: 12),
+        child: SizedBox(width: 150, child: Panel(
+          r: 24, pad: EdgeInsets.zero,
+          onTap: () => Navigator.push(c, MaterialPageRoute(builder: (_) => ItemPage(x))),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            SizedBox(height: 100, width: double.infinity, child: Stack(children: [
+              Positioned.fill(child: Thumb(x, 44)),
+              if (x.tag.isNotEmpty) PositionedDirectional(top: 8, start: 8, child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(color: x.tag == 'deal' ? C.hot : C.ok, borderRadius: BorderRadius.circular(10)),
+                child: T(x.tag == 'deal' ? 'عرض' : 'جديد', z: 10, w: FontWeight.w800, c: Colors.white),
+              )),
+            ])),
+            Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              T(x.title, z: 13, w: FontWeight.w700),
+              x.out
+                  ? const T('غير متوفر', z: 12, w: FontWeight.w800, c: C.hot)
+                  : x.usd == 0
+                      ? const T('السعر عند الطلب', z: 11, w: FontWeight.w700, c: C.hot)
+                      : Row(children: [const T('من ', z: 11, c: C.dim), T('\$${x.usd.toStringAsFixed(0)}', z: 16, w: FontWeight.w800, c: C.hot)]),
+            ])),
+          ]),
+        )),
+      );
+
+  Widget _strip(BuildContext c, String title, List<Item> xs, {bool more = false}) => xs.isEmpty
+      ? const SizedBox.shrink()
+      : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          gap(22),
+          _head(title, more: more),
+          gap(8),
+          SizedBox(height: 196, child: ListView(scrollDirection: Axis.horizontal, children: [for (final x in xs) _card(c, x)])),
+        ]);
+
   void _editRate(BuildContext c) {
     final ctl = TextEditingController(text: Cfg.rate.round().toString());
     showDialog(
@@ -74,6 +129,9 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final top = Store.devices.where((p) => p.group == 'Samsung').take(8).toList();
+    final deals = Store.byKey.values.where((x) => x.tag == 'deal').toList();
+    final fresh = Store.byKey.values.where((x) => x.tag == 'new').toList();
+    final favs = Fav.i.items;
     const g = [
       [Color(0xFF2536F5), Color(0xFF7C8BFF)],
       [Color(0xFFFF5A1F), Color(0xFFFFB27A)],
@@ -132,22 +190,11 @@ class HomePage extends StatelessWidget {
           _q(Icons.account_balance_wallet_rounded, 'شام كاش', () => go(4)),
         ]),
         gap(22),
-        _head('الأكثر طلبًا', more: true),
-        gap(8),
-        SizedBox(height: 178, child: ListView(scrollDirection: Axis.horizontal, children: [
-          for (var i = 0; i < top.length; i++)
-            Padding(padding: const EdgeInsetsDirectional.only(end: 12), child: SizedBox(width: 150, child: Panel(r: 24, pad: EdgeInsets.zero, onTap: () => go(1), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(
-                height: 100,
-                decoration: BoxDecoration(gradient: LinearGradient(colors: g[i % 4]), borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
-                child: const Center(child: Icon(Icons.smartphone_rounded, size: 54, color: Colors.white)),
-              ),
-              Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                T(top[i].title, z: 13, w: FontWeight.w700),
-                Row(children: [const T('من ', z: 11, c: C.dim), T('\$${top[i].usd.toStringAsFixed(0)}', z: 16, w: FontWeight.w800, c: C.hot)]),
-              ])),
-            ])))),
-        ])),
+        _banners(context),
+        _strip(context, 'عروض اليوم', deals),
+        _strip(context, 'وصل حديثاً', fresh),
+        _strip(context, 'مفضلتي', favs),
+        _strip(context, 'الأكثر طلبًا', top, more: true),
         gap(22),
         _head('خدماتنا'),
         gap(10),

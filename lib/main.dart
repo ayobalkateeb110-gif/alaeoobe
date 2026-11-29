@@ -10,26 +10,44 @@ Future<void> main() async {
   await Store.load();
   await Cloud.init();
   await Cart.i.init();
+  await Fav.i.init();
   runApp(const AyoubiApp());
 }
 
-class AyoubiApp extends StatelessWidget {
+class AyoubiApp extends StatefulWidget {
   const AyoubiApp({super.key});
   @override
+  State<AyoubiApp> createState() => _AppState();
+}
+
+class _AppState extends State<AyoubiApp> with WidgetsBindingObserver {
+  @override
+  void initState() { super.initState(); WidgetsBinding.instance.addObserver(this); }
+  @override
+  void dispose() { WidgetsBinding.instance.removeObserver(this); super.dispose(); }
+  @override
+  void didChangePlatformBrightness() => setState(() {});
+
+  @override
   Widget build(BuildContext context) {
-    final base = ThemeData(useMaterial3: true, scaffoldBackgroundColor: C.bg, colorScheme: ColorScheme.fromSeed(seedColor: C.brand, surface: C.card));
+    final dark = WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.dark;
+    C.dark = dark;
+    final br = dark ? Brightness.dark : Brightness.light;
+    final base = ThemeData(useMaterial3: true, brightness: br, scaffoldBackgroundColor: C.bg, colorScheme: ColorScheme.fromSeed(seedColor: C.brand, brightness: br, surface: C.card));
+    final ink = dark ? Colors.white : C.ink;
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: Cloud.messenger,
       title: 'مركز الأيوبي',
       theme: base.copyWith(
-        textTheme: GoogleFonts.cairoTextTheme(base.textTheme).apply(bodyColor: C.ink, displayColor: C.ink),
+        textTheme: GoogleFonts.cairoTextTheme(base.textTheme).apply(bodyColor: ink, displayColor: ink),
         navigationBarTheme: NavigationBarThemeData(
           backgroundColor: C.card,
           indicatorColor: C.brand.withOpacity(.12),
           labelTextStyle: WidgetStatePropertyAll(GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.w600)),
         ),
       ),
-      builder: (c, child) => Directionality(textDirection: TextDirection.rtl, child: child!),
+      builder: (c, child) => KeyedSubtree(key: ValueKey(dark), child: Directionality(textDirection: TextDirection.rtl, child: child!)),
       home: const Shell(),
     );
   }
@@ -45,9 +63,9 @@ class _ShellState extends State<Shell> {
   int i = 0;
   void _r() => setState(() {});
   @override
-  void initState() { super.initState(); Cfg.rateN.addListener(_r); }
+  void initState() { super.initState(); Cfg.rateN.addListener(_r); Store.rev.addListener(_r); Fav.i.addListener(_r); }
   @override
-  void dispose() { Cfg.rateN.removeListener(_r); super.dispose(); }
+  void dispose() { Cfg.rateN.removeListener(_r); Store.rev.removeListener(_r); Fav.i.removeListener(_r); super.dispose(); }
   @override
   Widget build(BuildContext context) => Scaffold(
         body: IndexedStack(index: i, children: [
@@ -66,7 +84,7 @@ class _ShellState extends State<Shell> {
             const NavigationDestination(icon: Icon(Icons.desktop_windows_outlined), selectedIcon: Icon(Icons.desktop_windows_rounded), label: 'الشاشات'),
             const NavigationDestination(icon: Icon(Icons.bolt_outlined), selectedIcon: Icon(Icons.bolt_rounded), label: 'الخدمات'),
             NavigationDestination(
-              icon: ListenableBuilder(listenable: Cart.i, builder: (_, __) => Badge(isLabelVisible: Cart.i.count > 0, label: Text('${Cart.i.count}'), child: const Icon(Icons.shopping_bag_outlined))),
+              icon: ListenableBuilder(listenable: Cart.i, builder: (_, __) => AnimatedSwitcher(duration: const Duration(milliseconds: 250), transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c), child: Badge(key: ValueKey(Cart.i.count), isLabelVisible: Cart.i.count > 0, label: Text('${Cart.i.count}'), child: const Icon(Icons.shopping_bag_outlined)))),
               selectedIcon: const Icon(Icons.shopping_bag_rounded),
               label: 'السلة',
             ),

@@ -5,7 +5,7 @@ import 'cloud.dart';
 import 'data.dart';
 import 'screens.dart';
 
-const orderStages = ['بانتظار التأكيد', 'تم تأكيد الدفع', 'قيد التجهيز', 'جاهز أو في الطريق', 'تم التسليم'];
+const orderStages = Track.orderStages;
 
 int _ts(QueryDocumentSnapshot<Map<String, dynamic>> d) {
   final t = d.data()['ts'];
@@ -157,6 +157,7 @@ class AdminPage extends StatefulWidget {
 
 class _AdminState extends State<AdminPage> {
   final rate = TextEditingController(text: Cfg.rate.round().toString()), code = TextEditingController();
+  final ban = TextEditingController(text: [for (final b in Store.banners) '${b['t']}|${b['s']}'].join('\n'));
   int stage = 0;
   final db = FirebaseFirestore.instance;
   void _snack(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
@@ -165,6 +166,20 @@ class _AdminState extends State<AdminPage> {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(backgroundColor: C.bg, scrolledUnderElevation: 0),
         body: Pg('لوحة المالك', 'سعر الصرف والصيانة والطلبات', [
+          const Panel(r: 18, child: T('لتعديل سعر أو توفر أو صورة أي منتج: افتحه من الكتالوج واضغط أيقونة القلم في الأعلى. يظهر التغيير عند كل الزبائن فورًا.', z: 13)),
+          gap(16),
+          const T('شريط العروض في الرئيسية', w: FontWeight.w800),
+          gap(4),
+          const T('كل سطر عرض بصيغة: العنوان|الوصف (حتى 3 أسطر). اتركه فارغًا لإخفاء الشريط.', z: 12, c: C.dim),
+          gap(8),
+          TextField(controller: ban, maxLines: 4, decoration: fld('خصم 10\$ على أجهزة سامسونج|حتى نهاية الأسبوع')),
+          gap(8),
+          FilledButton(onPressed: () {
+            final rows = [for (final l in ban.text.split('\n')) if (l.trim().isNotEmpty) {'t': l.split('|').first.trim(), 's': l.contains('|') ? l.split('|').sublist(1).join('|').trim() : ''}];
+            db.doc('config/home').set({'banners': rows.take(3).toList()});
+            _snack('تم نشر العروض');
+          }, child: const Text('نشر العروض')),
+          gap(20),
           const T('سعر الصرف لكل الزبائن', w: FontWeight.w800),
           gap(8),
           Row(children: [
@@ -223,4 +238,43 @@ class _AdminOrder extends StatelessWidget {
       ])),
     );
   }
+}
+
+/// تعديل منتج عن بعد: السعر النهائي، التوفر، رابط الصورة، الوصف
+void editItem(BuildContext c, Item x) {
+  final p = TextEditingController(text: x.usd.toStringAsFixed(x.usd % 1 == 0 ? 0 : 1));
+  final im = TextEditingController(text: x.img ?? ''), ds = TextEditingController(text: x.desc ?? '');
+  bool out = x.out;
+  String tag = x.tag;
+  final ref = FirebaseFirestore.instance.collection('catalog').doc(x.key);
+  showModalBottomSheet(
+    context: c, isScrollControlled: true, backgroundColor: C.card, showDragHandle: true,
+    builder: (_) => StatefulBuilder(
+      builder: (ctx, set) => Padding(
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.of(ctx).viewInsets.bottom),
+        child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          T('تعديل: ${x.title}', z: 18, w: FontWeight.w800),
+          gap(12),
+          TextField(controller: p, keyboardType: TextInputType.number, decoration: fld('السعر النهائي بالدولار (0 = عند الطلب)')),
+          gap(8),
+          TextField(controller: im, decoration: fld('رابط الصورة (اختياري)')),
+          gap(8),
+          TextField(controller: ds, maxLines: 3, decoration: fld('وصف أو مواصفات (اختياري)')),
+          Wrap(spacing: 8, children: [
+            for (final e in const {'': 'بدون وسم', 'new': 'وصل حديثاً', 'deal': 'عرض اليوم'}.entries)
+              ChoiceChip(label: Text(e.value), selected: tag == e.key, onSelected: (_) => set(() => tag = e.key)),
+          ]),
+          SwitchListTile(contentPadding: EdgeInsets.zero, value: !out, onChanged: (v) => set(() => out = !v), title: const Text('متوفر')),
+          Row(children: [
+            Expanded(child: FilledButton(onPressed: () {
+              ref.set({'price': double.tryParse(p.text.trim()) ?? x.usd, 'out': out, 'img': im.text.trim(), 'desc': ds.text.trim(), 'tag': tag});
+              Navigator.pop(ctx);
+            }, child: const Text('حفظ'))),
+            const SizedBox(width: 8),
+            OutlinedButton(onPressed: () { ref.delete(); Navigator.pop(ctx); }, child: const Text('الأصلي')),
+          ]),
+        ])),
+      ),
+    ),
+  );
 }

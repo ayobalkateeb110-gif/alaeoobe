@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'cloud.dart';
 import 'data.dart';
+import 'item.dart';
 
 class T extends StatelessWidget {
   final String s;
@@ -45,6 +46,33 @@ class Pg extends StatelessWidget {
       );
 }
 
+const _grads = [
+  [Color(0xFF2536F5), Color(0xFF7C8BFF)],
+  [Color(0xFFFF5A1F), Color(0xFFFFB27A)],
+  [Color(0xFF0D1426), Color(0xFF3A4A80)],
+  [Color(0xFF12A86B), Color(0xFF7BE0B4)],
+];
+
+/// صورة المنتج (من الرابط الذي يضعه المالك) أو بديل ملوّن
+class Thumb extends StatelessWidget {
+  final Item x;
+  final double icon;
+  final BoxFit fit;
+  const Thumb(this.x, this.icon, {super.key, this.fit = BoxFit.cover});
+  @override
+  Widget build(BuildContext context) {
+    final ph = Container(
+      decoration: BoxDecoration(gradient: LinearGradient(colors: _grads[x.group.codeUnits.fold(0, (a, b) => a + b) % 4], begin: Alignment.topRight, end: Alignment.bottomLeft)),
+      child: Center(child: Icon(const [Icons.smartphone_rounded, Icons.desktop_windows_rounded, Icons.bolt_rounded][x.kind], color: Colors.white, size: icon)),
+    );
+    final u = x.img;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(icon > 40 ? 24 : 14),
+      child: u == null || u.isEmpty ? ph : ColoredBox(color: Colors.white, child: Image.network(u, fit: fit, loadingBuilder: (_, child, p) => p == null ? child : ph, errorBuilder: (_, __, ___) => ph)),
+    );
+  }
+}
+
 Widget gap([double h = 12]) => SizedBox(height: h);
 
 InputDecoration fld(String hint, {Widget? icon}) => InputDecoration(
@@ -68,10 +96,11 @@ class CatalogPage extends StatefulWidget {
 class _CatState extends State<CatalogPage> {
   String q = '', g = 'الكل';
   int sort = 0;
+  double maxP = 0;
   @override
   Widget build(BuildContext context) {
-    final groups = ['الكل', ...{for (final x in widget.items) x.group}];
-    final list = widget.items.where((x) => (g == 'الكل' || x.group == g) && (q.isEmpty || '${x.group} ${x.title}'.toLowerCase().contains(q))).toList();
+    final groups = ['الكل', 'المفضلة', ...{for (final x in widget.items) x.group}];
+    final list = widget.items.where((x) => (g == 'الكل' || (g == 'المفضلة' ? Fav.i.has(x) : x.group == g)) && (q.isEmpty || '${x.group} ${x.title}'.toLowerCase().contains(q)) && (maxP == 0 || x.usd <= maxP)).toList();
     if (sort != 0) list.sort((a, b) => sort == 1 ? a.usd.compareTo(b.usd) : b.usd.compareTo(a.usd));
     return SafeArea(
       child: Column(children: [
@@ -84,12 +113,17 @@ class _CatState extends State<CatalogPage> {
                 icon: const Icon(Icons.sort_rounded), tooltip: 'ترتيب', onSelected: (v) => setState(() => sort = v),
                 itemBuilder: (_) => const [PopupMenuItem(value: 0, child: Text('الافتراضي')), PopupMenuItem(value: 1, child: Text('الأرخص أولاً')), PopupMenuItem(value: 2, child: Text('الأغلى أولاً'))],
               ),
+              if (widget.items.isNotEmpty && widget.items.first.kind == 0)
+                PopupMenuButton<double>(
+                  icon: Icon(Icons.filter_alt_rounded, color: maxP == 0 ? null : C.brand), tooltip: 'حد أقصى للسعر', onSelected: (v) => setState(() => maxP = v),
+                  itemBuilder: (_) => const [PopupMenuItem(value: 0.0, child: Text('كل الأسعار')), PopupMenuItem(value: 150.0, child: Text('حتى 150\$')), PopupMenuItem(value: 300.0, child: Text('حتى 300\$')), PopupMenuItem(value: 600.0, child: Text('حتى 600\$')), PopupMenuItem(value: 1000.0, child: Text('حتى 1000\$'))],
+                ),
             ]),
             gap(),
             TextField(onChanged: (v) => setState(() => q = v.trim().toLowerCase()), decoration: fld(widget.hint, icon: const Icon(Icons.search_rounded))),
             gap(10),
-            SizedBox(height: 42, child: ListView(scrollDirection: Axis.horizontal, children: [
-              for (final b in groups) Padding(padding: const EdgeInsetsDirectional.only(end: 8), child: ChoiceChip(label: Text(b), selected: b == g, onSelected: (_) => setState(() => g = b))),
+            SizedBox(height: 84, child: ListView(scrollDirection: Axis.horizontal, children: [
+              for (final b in groups) _BrandTile(b, b == g, () => setState(() => g = b)),
             ])),
           ]),
         ),
@@ -103,12 +137,15 @@ class _CatState extends State<CatalogPage> {
                     final x = list[i];
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: Panel(r: 16, pad: const EdgeInsets.fromLTRB(16, 10, 8, 10), child: Row(children: [
+                      child: Panel(r: 16, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ItemPage(x))), pad: const EdgeInsets.fromLTRB(10, 10, 8, 10), child: Row(children: [
+                        SizedBox(width: 50, height: 50, child: Hero(tag: 'img_${x.key}', child: Thumb(x, 22))),
+                        const SizedBox(width: 12),
                         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [T(x.title, w: FontWeight.w700), T(x.group, z: 12, c: C.dim)])),
-                        price(x.usd),
+                        x.out ? const T('غير متوفر', z: 12, w: FontWeight.w800, c: C.hot) : price(x.usd),
                         IconButton.filled(
                           icon: const Icon(Icons.add_shopping_cart_rounded, size: 20),
                           onPressed: () {
+                            if (x.out) { Cloud.toast('غير متوفر حالياً'); return; }
                             Cart.i.add(x);
                             HapticFeedback.lightImpact();
                             final m = ScaffoldMessenger.of(context);
@@ -264,7 +301,46 @@ class _RepairState extends State<RepairPage> {
         gap(16),
         if (searched && stage == null) const T('لا يوجد طلب بهذا الرقم. تأكد منه أو راسلنا على واتساب.', c: C.hot),
         if (stage != null) for (var i = 0; i < Track.stages.length; i++) _step(i),
+        if (stage != null && Cloud.ready) ...[
+          gap(12),
+          OutlinedButton.icon(
+            onPressed: () async { await Cloud.follow('repair_${code.text.trim().toUpperCase()}'); Cloud.toast('سنُبلغك عند أي تحديث على جهازك'); },
+            icon: const Icon(Icons.notifications_active_rounded), label: const Text('أبلغني عند أي تحديث')),
+        ],
       ]),
+    );
+  }
+}
+
+/// بلاطة ماركة/قسم: دائرة ملوّنة بحرف الماركة (تُستبدل بالشعار عند توفره)
+class _BrandTile extends StatelessWidget {
+  final String name;
+  final bool sel;
+  final VoidCallback onTap;
+  const _BrandTile(this.name, this.sel, this.onTap);
+  @override
+  Widget build(BuildContext context) {
+    final fav = name == 'المفضلة', all = name == 'الكل';
+    final col = fav ? C.hot : (all ? C.brand : _grads[name.codeUnits.fold(0, (a, b) => a + b) % 4][0]);
+    final fg = sel ? Colors.white : col;
+    return GestureDetector(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(end: 12),
+        child: Column(children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 200), width: 52, height: 52,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: sel ? col : col.withOpacity(.14)),
+            child: Center(child: fav
+                ? Icon(Icons.favorite_rounded, color: fg)
+                : all
+                    ? Icon(Icons.apps_rounded, color: fg)
+                    : Text(name.isEmpty ? '' : String.fromCharCode(name.runes.first).toUpperCase(), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: fg))),
+          ),
+          const SizedBox(height: 4),
+          SizedBox(width: 64, child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: TextStyle(fontSize: 11, fontWeight: sel ? FontWeight.w800 : FontWeight.w500))),
+        ]),
+      ),
     );
   }
 }

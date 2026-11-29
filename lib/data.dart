@@ -5,7 +5,10 @@ import 'package:url_launcher/url_launcher.dart';
 import 'cloud.dart';
 
 class C {
-  static const bg = Color(0xFFEEF1F7), card = Colors.white, line = Color(0xFFDCE2EE);
+  static bool dark = false; // يتبع وضع هاتف الزبون
+  static Color get bg => dark ? const Color(0xFF0B1020) : const Color(0xFFEEF1F7);
+  static Color get card => dark ? const Color(0xFF151C33) : Colors.white;
+  static Color get line => dark ? const Color(0xFF263152) : const Color(0xFFDCE2EE);
   static const ink = Color(0xFF0D1426), dim = Color(0xFF6B7794);
   static const brand = Color(0xFF2536F5), deep = Color(0xFF0F1A8F);
   static const hot = Color(0xFFFF5A1F), ok = Color(0xFF12A86B);
@@ -33,29 +36,43 @@ Future<void> openWa(String msg) => launchUrl(Uri.parse('https://wa.me/${Cfg.wa}?
 
 class Item {
   final String group, title;
-  final double usd;
-  Item(this.group, this.title, this.usd);
+  final double base;
+  final int kind; // 0 جهاز، 1 شاشة، 2 خدمة
+  double usd; // السعر الحالي (قد يتغير من لوحة المالك)
+  bool out = false; // غير متوفر
+  String? img, desc;
+  String tag = ''; // 'new' وصل حديثاً، 'deal' عرض
+  Item(this.group, this.title, double v, [this.kind = 0]) : base = v, usd = v;
+  String get key => '$group~$title'.replaceAll('/', '-');
+  void reset() { usd = base; out = false; img = null; desc = null; tag = ''; }
 }
 
 /// 📦 البيانات من ملفات assets: سطر "#اسم المجموعة" ثم أسطر "الاسم|السعر".
 /// للتعديل: غيّر الملفات فقط، ولا حاجة لتعديل الكود.
 class Store {
   static final devices = <Item>[], screens = <Item>[], services = <Item>[];
+  static final byKey = <String, Item>{};
+  static final rev = ValueNotifier<int>(0); // يتغير عند وصول تعديلات من المالك
+  static List<Map<String, dynamic>> banners = []; // شريط العروض
   static Future<void> load() async {
     Cfg.rateN.value = (await SharedPreferences.getInstance()).getDouble('rate') ?? Cfg.rateN.value;
-    Future<void> read(String f, List<Item> out, double add) async {
+    Future<void> read(String f, List<Item> out, double add, int kind) async {
       var g = '';
       for (final l in (await rootBundle.loadString('assets/$f')).split('\n')) {
         final t = l.trim();
         if (t.isEmpty) continue;
         if (t.startsWith('#')) { g = t.substring(1); continue; }
         final i = t.lastIndexOf('|');
-        out.add(Item(g, t.substring(0, i), double.parse(t.substring(i + 1)) + add));
+        final v = i < 1 ? null : double.tryParse(t.substring(i + 1).trim());
+        if (v == null) continue;
+        final it = Item(g, t.substring(0, i).trim(), v + add, kind);
+        out.add(it);
+        byKey[it.key] = it;
       }
     }
-    await read('phones.txt', devices, Cfg.phoneMarkup);
-    await read('screens.txt', screens, Cfg.screenMarkup);
-    await read('services.txt', services, 0);
+    await read('phones.txt', devices, Cfg.phoneMarkup, 0);
+    await read('screens.txt', screens, Cfg.screenMarkup, 1);
+    await read('services.txt', services, 0, 2);
   }
 }
 
@@ -125,7 +142,22 @@ class Cart extends ChangeNotifier {
 }
 
 class Track {
+  static const orderStages = ['بانتظار التأكيد', 'تم تأكيد الدفع', 'قيد التجهيز', 'جاهز أو في الطريق', 'تم التسليم'];
   static const stages = ['تم الاستلام', 'قيد الفحص', 'بانتظار القطعة', 'قيد الإصلاح', 'جاهز للتسليم'];
   static const _orders = {'AY-1042': 2, 'AY-1043': 4}; // تجريبي: يُستبدل بقاعدة بيانات
   static int? of(String code) => _orders[code];
+}
+
+/// المفضلة: تُحفظ على الهاتف
+class Fav extends ChangeNotifier {
+  static final i = Fav();
+  final keys = <String>{};
+  Future<void> init() async => keys.addAll((await SharedPreferences.getInstance()).getStringList('favs') ?? []);
+  bool has(Item x) => keys.contains(x.key);
+  Future<void> toggle(Item x) async {
+    if (!keys.remove(x.key)) keys.add(x.key);
+    notifyListeners();
+    (await SharedPreferences.getInstance()).setStringList('favs', keys.toList());
+  }
+  List<Item> get items => [for (final k in keys) if (Store.byKey[k] != null) Store.byKey[k]!];
 }
