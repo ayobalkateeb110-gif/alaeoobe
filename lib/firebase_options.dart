@@ -1,17 +1,25 @@
-// الصق هنا قيم مشروعك من Firebase (Project settings > Your apps > Android).
-// قبل ذلك يعمل التطبيق بدون حسابات (طلب كضيف عبر واتساب).
-import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 
+/// إعدادات Firebase لمشروع مركز الأيوبي للاتصالات.
+/// اتبع SETUP_AR.md لاستبدال القيم الأربع من ملف google-services.json.
+/// طالما بقيت القيم فارغة، يعمل التطبيق بسلاسة في الوضع المحلي والطلب عبر واتساب.
 class DefaultFirebaseOptions {
-  static const apiKey = ''; // api_key
-  static const appId = ''; // mobilesdk_app_id، مثل 1:1234567890:android:abc123
-  static const messagingSenderId = ''; // project_number
-  static const projectId = ''; // project_id
+  static const String apiKey = '';
+  static const String appId = '';
+  static const String messagingSenderId = '';
+  static const String projectId = '';
 
-  static FirebaseOptions get currentPlatform {
-    if (apiKey.isEmpty || appId.isEmpty || projectId.isEmpty) {
-      throw UnsupportedError('Firebase غير مُهيّأ بعد: عبّئ lib/firebase_options.dart');
-    }
-    return const FirebaseOptions(apiKey: apiKey, appId: appId, messagingSenderId: messagingSenderId, projectId: projectId);
-  }
+  static bool get isConfigured =>
+      apiKey.isNotEmpty &&
+      appId.isNotEmpty &&
+      messagingSenderId.isNotEmpty &&
+      projectId.isNotEmpty;
+
+  static FirebaseOptions get android => const FirebaseOptions(
+        apiKey: apiKey,
+        appId: appId,
+        messagingSenderId: messagingSenderId,
+        projectId: projectId,
+        storageBucket: '$projectId.firebasestorage.app',
+      );
 }

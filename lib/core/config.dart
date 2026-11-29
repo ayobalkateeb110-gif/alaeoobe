@@ -1,56 +1,28 @@
-import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
+/// الإعدادات المركزية لتطبيق مركز الأيوبي للاتصالات.
+class Cfg {
+  static const String centerName = 'مركز الأيوبي للاتصالات';
+  static const String centerTagline = 'أجهزة • إكسسوارات • خدمات رقمية • سوفتوير وصيانة';
+  static const String whatsappPhone = '963964669539';
+  static const String displayPhone = '0964 669 539';
+  static const String address = 'الجيزة - الشارع العام - مقابل المدرسة الشمالية';
+  static const String workingHours = 'يومياً من 9:00 صباحاً حتى 10:00 مساءً';
 
-class AppColors {
-  static const bg = Color(0xFFEEF1F7);
-  static const card = Colors.white;
-  static const line = Color(0xFFDCE2EE);
-  static const ink = Color(0xFF0D1426);
-  static const dim = Color(0xFF6B7794);
-  static const brand = Color(0xFF2536F5);
-  static const deep = Color(0xFF0F1A8F);
-  static const hot = Color(0xFFFF5A1F);
-  static const ok = Color(0xFF12A86B);
-}
+  /// ضع UID حساب المالك هنا بعد إنشائه في Firebase Authentication
+  static const String adminUid = 'ضع_هنا_UID_المالك';
 
-/// إعدادات المحل المركزية
-class AppConfig {
-  static const wa = '963954286009';
-  static const shamCash = '02f0dbb2a690284d208f82b26914551b';
-  static const hours = 'يوميًا 10 صباحًا – 10 مساءً';
-  static const address = 'الجيزة، درعا · مقابل المدرسة الشمالية';
+  /// سعر الصرف الافتراضي (ل.س لكل 1 دولار) قبل المزامنة من لوحة المالك
+  static const double defaultExchangeRate = 11500;
 
-  static const defaultRate = 150.0; // السعر الافتراضي قبل أول تحديث من الإنترنت
-  static const phoneMarkup = 10.0; // يُضاف على سعر جملة كل جهاز (assets/phones.txt)
-  static const screenMarkup = 5.0; // يُضاف على سعر جملة كل شاشة (assets/screens.txt)
+  /// هوامش الربح/التركيب التلقائية على ملفات الكتالوج المحلية
+  static const double phoneMarkupUsd = 10.0;
+  static const double screenMarkupUsd = 5.0;
+  static const double defaultMarkupUsd = 0.0;
 
-  /// استبدل YOUR_USERNAME و YOUR_REPO باسم حسابك ومستودعك على GitHub
-  static const remoteDataUrl =
-      'https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO/main/data.json';
-}
-
-String fmtUsd(double usd) {
-  final fixed = usd.toStringAsFixed(2);
-  if (fixed.endsWith('.00')) return fixed.substring(0, fixed.length - 3);
-  if (fixed.endsWith('0')) return fixed.substring(0, fixed.length - 1);
-  return fixed;
-}
-
-String formatSyp(num usd, double rate) {
-  final formatted = (usd * rate)
-      .round()
-      .toString()
-      .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
-  return '$formatted ل.ج';
-}
-
-Future<bool> openWhatsApp(String msg) async {
-  final uri = Uri.parse(
-    'https://wa.me/${AppConfig.wa}?text=${Uri.encodeComponent(msg)}',
-  );
-  try {
-    return await launchUrl(uri, mode: LaunchMode.externalApplication);
-  } catch (_) {
-    return false;
-  }
+  /// شريط العروض الافتراضي قبل التخصيص من لوحة المالك
+  static const List<String> defaultPromoBanners = [
+    'أحدث هواتف 2026 في السوق السوري|تشكيلة سامسونج، آيفون، شاومي، بوكو وهونر بأفضل الأسعار',
+    'شحن فوري لجميع الألعاب والبطاقات|ببجي، فري فاير، تيليغرام بريميوم، شاهد ونتفلكس خلال دقائق',
+    'قسم السوفتوير والسيرفرات الاحترافي|فك FRP، حسابات Mi Account، فحص GSX وتفعيل أدوات الصيانة',
+    'صيانة هاردوير دقيقة مع تتبّع مباشر|أدخل كود الصيانة وتابع حالة جهازك لحظة بلحظة من هاتفك',
+  ];
 }

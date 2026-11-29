@@ -1,235 +1,105 @@
-#Samsung
-A07 4/64|129
-A07 4/128|144
-A07 6/128|161
-A07S 4/64|142
-A08 4/64|149
-A08 4/128|206
-A08 6/128|238
-A16 4/128|160
-A17 4/128|172
-A17 6/128|199
-A17 8/256|275
-A27 5G 6/128|296
-A27 5G 8/256|396
-A37 5G 8/256|379
-A37 5G 12/256|448
-A56 5G 8/256|388
-A56 5G 12/256|408
-A57 5G 8/256|428
-A57 5G 12/256|478
-A57 5G 12/512|540
-S25 FE 8/256|554
-S26 FE 8/256|715
-S25 Ultra 12/256|908
-S25 Ultra 12/512|1163
-S26 Plus 12/256|906
-S26 Plus 12/512|1139
-S26 Ultra 12/256|1055
-S26 Ultra 12/512|1310
-S26 Ultra 16/1TB|1375
-#Xiaomi
-Redmi A5 3/64|103
-Redmi A5 4/128|115
-Redmi A7 Pro 4/64|107
-Redmi A7 Pro 4/128|124
-Redmi 15C 4/128|133
-Redmi 15C 6/128|146
-Redmi 15C 8/256|157
-Redmi 15C 5G 8/256|187
-Redmi 15 6/128|160
-Redmi 15 4G 8/256|200
-Redmi 15 5G 8/256|221
-Redmi 17 4/128|160
-Redmi 17 6/128|194
-Note 14S 8/256|225
-Note 14 5G 8/128|178
-Note 14 5G 8/256|209
-Note 14 Pro 5G|275
-Note 14 Pro Plus 8/256|298
-Note 14 Pro Plus 12/256|317
-Note 14 Pro Plus 12/512|322
-Note 15 Slim 6/128|207
-Note 15 6/128|213
-Note 15 8/256|236
-Note 15 Pro 4G 8/256|292
-Note 15 Pro 5G 8/256|322
-Note 15 Pro Plus 12/512|416
-Note 17 Pro 12/256|375
-Mi 14T 12/512|435
-Mi 14T Pro 12/1TB|590
-Mi 17T 12/512|535
-Mi 17T Pro 12/512|710
-Pad 2 4/128 مع كفر|170
-Pad 2 8/256 مع كفر|210
-Pad 2 4G 8/256|235
-Pad 2 Pro مع كيبورد|310
-Mi Pad 7 12/256 + كفر|340
-Poco Pad X1 8/512|315
-#Poco
-C71 3/64|104
-C71 4/128|117
-C81 Pro 4/128|122
-C81 Pro 4/256|140
-C85 8/256|157
-X7 Pro 8/256|337
-X7 Pro 12/512|367
-X8 Pro 12/256|430
-X8 Pro Max 12/512|540
-X8 Pro Max 12/256|495
-F6 12/512|305
-F8 Pro 12/512|575
-F8 Ultra 12/256|750
-F9 Pro 12/512|690
-M8 5G 8/512|269
-M7 6/128|145
-#Honor
-Choice T10 3/32|88
-Choice T10 4/64|96
-Play 10 3/64|94
-Play 10 4/128|114
-Play 20C 4/64|115
-X5C 4/64|105
-X5C Plus 4/64|112
-X5C Plus 4/128|129
-X6C 6/128|151
-X6C 6/256|161
-X7E Plus 6/256|255
-X7E Plus 8/256|269
-X7D 8/256|199
-X7E 6/128|169
-X7E 6/256|215
-X8D 8/256|235
-X9D 8/256|339
-X9D 12/256|369
-400 8/512|357
-400 Pro 12/512|600
-600 Lite 5G 8/128|259
-600 Lite 5G 8/256|289
-600 12/256|479
-600 8/256|450
-600 Pro 12/512|779
-Magic 8 Pro 12/512|939
-Magic 8 Pro 16/1TB|1199
-Pad X8B 4/64|159
-Pad X8B 4/128|175
-#Realme
-Note 60X 3/64|105
-Note 60X 4/128|122
-C65 8/256|155
-C75X 8/256|189
-13 Plus 5G 1/256|240
-15T 12/512|329
-15 12/256|339
-GT 7T 5G Gaming 12/256|425
-GT 7T 5G Gaming 12/512|449
-GT 7 Dream Aston Martin 16/512|549
-#Infinix
-Smart 10 Plus 8/128|135
-Smart 20 4/64|122
-Smart 20 4/128|145
-Smart 20 4/256|165
-Smart 20E 4/64|117
-Hot 60i 4/128|145
-Hot 60i 5G 8/256|190
-Hot 60 Pro Plus 8/256|225
-Hot 70 6/256|235
-Note 50 Pro Plus 12/256|385
-Note Edge 8/256|270
-Note 60 8/256|359
-Note 60 Pro 8/256|389
-Note 60 Pro 12/256|436
-Note 60 Ultra 12/512|720
-GT 50 Pro 12/256|475
-GT 50 Pro 12/512|525
-XPad 30E 4/128 LTE|152
-XPad 30E 8/256 LTE|245
-#Tecno
-Spark Go 3 64GB|124
-Spark Go 3 128GB|139
-Pop 20C 4/64|117
-Spark 40 Pro Plus|226
-Spark 50 4/256|179
-Spark 50 6/256|235
-Pova Slim|245
-Pova Curve 2|335
-Camon 50 Pro|369
-Camon 50 Ultra 8GB|415
-Camon 50 Ultra 12GB|455
-Mega Pad 4G 8/256|175
-Mega Pad WiFi 4/128|155
-#Itel
-A100 CS 2/64|90
-A100 CS 3/128|101
-A200 3/64|101
-A200 3/128|107
-A90 4/256|117
-B80 128|149
-#Apple
-iPhone 17 256 شريحة واحدة|900
-iPhone 17 Pro 256 شريحة|1260
-iPhone 17 Pro 256 eSim|1195
-iPhone 17 Pro 512 شريحة|1400
-iPhone 17 Pro Max 256 eSim|1230
-iPhone 17 Pro Max 256 شريحة|1295
-iPhone 17 Pro Max 512 eSim|1450
-iPhone 17 Pro Max 512 شريحة|1550
-iPad 11 A16 128|440
-iPad 11 A16 256|525
-iPad Air M3 128|670
-iPad Air M4 256|780
-iPad Pro 11 M5 256|1150
-#Motorola
-Moto G35 5G 8/128|145
-Moto G56 5G 12/256|220
-Edge 60 Fusion 5G 12/256|310
-Edge 60 5G 12/512|335
-#Hotwav
-X100 GT 8+12/256|145
-A17 Pro Max 4+12/256|110
-A17 Pro Max 3+9/128|90
-A26 Ultra 3+9/128|92
-A16 Pro Max 3+9/94|81
-A36 3+9/64|81
-T8 4+8/64|100
-W11 6/256|188
-Pad 12 3+9/64|105
-Pad 13 4+8/128|115
-Pad 13 Pro 4+8/256|135
-Pad R8 4+8/128|165
-#Black View
-Tab Link One Kids WiFi 4/64|78
-Tab 20 Kids WiFi 4/64|100
-Tab 20 WiFi 4/64|103
-Tab 60 WiFi 4/128|110
-Tab 60 Pro 8/128|155
-Tab Active 7 8/128|200
-Tab Mega 2 4G 6/128|160
-Tab Mega 2 4G 12/256|200
-Tab Link 8 WiFi 6/256|225
-#Nokia
-Nokia 100|14
-Nokia 102|17
-Nokia 105|16
-Nokia 106|19
-Nokia 110 Power|19
-Nokia 123 Shield|24
-Nokia 300 Charge|29
-Nokia 130 Music|23
-Nokia 150|26
-#أخرى
-ZTE A35e 2/64|85
-Teclast T-Pad P85 3/64|79
-Teclast T-Pad P50T 3/128|124
-Teclast T-Pad P50 + Sim 6/128|144
-Teclast T-Pad T65 6/256|205
-M-Horse Note 15 Pro 8/64|79
-M-Horse M16 Pro Max NFC 12/256|105
-M-Horse S26 Ultra 12/128|95
-M-Horse 17 Pro Max NFC 12/256|115
-M-Horse Pad 17 Pro Max 12/256|130
-KXD A17 Plus 4/128|110
-KXD A07 Pro 4/32|62
-KXD A07 Pro 3/64|72
-Corn 17 Pro Max 3+9/128|92
-Corn Classy S26 Ultra 3+9/128|92
+# كتالوج الأجهزة الذكية - مركز الأيوبي للاتصالات (أسعار السوق السوري التقريبية بالدولار)
+# الصيغة: الماركة | الاسم | السعر الخام بالدولار | الوصف والمواصفات | الوسم (اختياري: deal, new, hot)
+# ملاحظة: يضيف التطبيق هامش الربح المحدد في Cfg.phoneMarkupUsd تلقائياً، ويمكن تعديل السعر النهائي لأي جهاز من لوحة المالك.
+
+# --- SAMSUNG ---
+Samsung | Galaxy A07 4G (4/64GB) | 122 | شاشة 6.7 بوصة • معالج Helio G99 • كاميرا 50MP • بطارية 5000mAh |
+Samsung | Galaxy A07 4G (4/128GB) | 138 | شاشة 6.7 بوصة • معالج Helio G99 • كاميرا 50MP • بطارية 5000mAh |
+Samsung | Galaxy A07s (4/64GB) | 127 | شاشة 6.7 بوصة • معالج Helio G99+ • كاميرا 50MP • بطارية 5000mAh |
+Samsung | Galaxy A08 4G (4/64GB) | 149 | شاشة 6.7 بوصة • معالج Helio G99 • بطارية عملاقة 6000mAh | new
+Samsung | Galaxy A16 (4/128GB) | 157 | شاشة 6.7 بوصة Super AMOLED • معالج Helio G99 • كاميرا ثلاثية 50MP |
+Samsung | Galaxy A17 4G (4/128GB) | 165 | شاشة 6.7 بوصة Super AMOLED • معالج Helio G99 • بطارية 5000mAh | hot
+Samsung | Galaxy A17 4G (6/128GB) | 195 | شاشة 6.7 بوصة Super AMOLED • معالج Helio G99 • بطارية 5000mAh |
+Samsung | Galaxy A17 4G (8/256GB) | 252 | شاشة 6.7 بوصة Super AMOLED • ذاكرة 256GB • كاميرا 50MP |
+Samsung | Galaxy A26 5G (6/128GB) | 235 | شاشة 6.7 بوصة Super AMOLED • معالج Exynos 1380 • بطارية 5000mAh |
+Samsung | Galaxy A26 5G (8/256GB) | 275 | شاشة 6.7 بوصة Super AMOLED • معالج Exynos 1380 • ذاكرة 256GB |
+Samsung | Galaxy A27 5G (8/128GB) | 305 | شاشة 6.7 بوصة Super AMOLED • معالج Snapdragon 6 Gen 3 • بطارية 5000mAh | new
+Samsung | Galaxy A27 5G (8/256GB) | 345 | شاشة 6.7 بوصة Super AMOLED • معالج Snapdragon 6 Gen 3 • ذاكرة 256GB | new
+Samsung | Galaxy A37 5G (8/256GB) | 350 | شاشة 6.7 بوصة Super AMOLED • معالج Exynos 1480 • كاميرا 50MP | deal
+Samsung | Galaxy A37 5G (12/256GB) | 405 | شاشة 6.7 بوصة Super AMOLED • رام 12GB • معالج Exynos 1480 |
+Samsung | Galaxy A56 5G (8/256GB) | 380 | شاشة 6.7 بوصة Super AMOLED • معالج Exynos 1580 • كاميرا 50MP | hot
+Samsung | Galaxy A57 5G (8/256GB) | 420 | شاشة 6.7 بوصة Super AMOLED • معالج Exynos 1680 • شحن سريع | new
+Samsung | Galaxy A57 5G (12/256GB) | 465 | شاشة 6.7 بوصة Super AMOLED • رام 12GB • معالج Exynos 1680 | new
+Samsung | Galaxy S25 FE (8/256GB) | 545 | شاشة 6.7 بوصة Dynamic AMOLED 2X • معالج Exynos 2400 • بطارية 4900mAh | deal
+Samsung | Galaxy S26 FE (8/256GB) | 665 | شاشة 6.7 بوصة Dynamic LTPO AMOLED 2X • معالج Exynos 2500 | new
+Samsung | Galaxy S25 Ultra (12/256GB) | 900 | شاشة 6.9 بوصة Dynamic AMOLED • Snapdragon 8 Elite • كاميرا 200MP | hot
+Samsung | Galaxy S26+ (12/256GB) | 906 | شاشة 6.7 بوصة Dynamic LTPO AMOLED 2X • Snapdragon 8 Elite Gen 5 | new
+Samsung | Galaxy S26 Ultra (12/256GB) | 975 | شاشة 6.9 بوصة Dynamic LTPO AMOLED 2X • Snapdragon 8 Elite Gen 5 • كاميرا 200MP | new
+Samsung | Galaxy S26 Ultra (12/512GB) | 1310 | النسخة الاحترافية 512GB • قلم S-Pen • كاميرا رباعية 200MP | new
+
+# --- APPLE ---
+Apple | iPhone 16 (256GB) | 795 | شاشة 6.1 بوصة Super Retina XDR • معالج A18 • كاميرا 48MP |
+Apple | iPhone 16 Plus (128GB) | 815 | شاشة 6.7 بوصة Super Retina XDR • معالج A18 • بطارية طويلة |
+Apple | iPhone 16 Pro (128GB) | 935 | شاشة 6.3 بوصة ProMotion 120Hz • معالج A18 Pro • هيكل تيتانيوم | deal
+Apple | iPhone 16 Pro Max (256GB) | 1140 | شاشة 6.9 بوصة ProMotion • معالج A18 Pro • كاميرا ثلاثية 48MP | hot
+Apple | iPhone 17 (256GB) | 900 | شاشة 6.3 بوصة LTPO OLED • معالج Apple A19 • كاميرا مزدوجة 48MP | new
+Apple | iPhone Air (256GB) | 985 | تصميم فائق النحافة • شاشة 6.5 بوصة OLED • معالج Apple A19 Pro | new
+Apple | iPhone 17 Pro (256GB) | 1185 | شاشة 6.3 بوصة LTPO Super Retina • معالج A19 Pro • رام 12GB | hot
+Apple | iPhone 17 Pro Max (256GB) | 1190 | شاشة 6.9 بوصة LTPO Super Retina • معالج A19 Pro • بطارية 4832mAh | deal
+Apple | iPhone 17 Pro Max (512GB) | 1380 | سعة 512GB • معالج A19 Pro • كاميرا ثلاثية 48MP |
+Apple | iPhone 18 Pro (256GB eSIM) | 1280 | أحدث إصدار • معالج A20 Pro بمعمارية 2nm • رام 12GB | new
+Apple | iPhone 18 Pro Max (256GB eSIM) | 1400 | أحدث إصدار • شاشة 6.9 بوصة • معالج A20 Pro • بطارية 5567mAh | new
+
+# --- XIAOMI & REDMI ---
+Xiaomi | Redmi A5 4G (3/64GB) | 107 | شاشة 6.88 بوصة • بطارية 5200mAh • خيار اقتصادي ممتاز |
+Xiaomi | Redmi A7 Pro 4G (4/64GB) | 112 | شاشة 6.9 بوصة • بطارية 6000mAh • أداء يومي مستقر |
+Xiaomi | Redmi A7 Pro 4G (4/128GB) | 130 | شاشة 6.9 بوصة • ذاكرة 128GB • بطارية 6000mAh |
+Xiaomi | Redmi 15C 4G (4/128GB) | 135 | شاشة 6.9 بوصة • معالج Helio G81 Ultra • كاميرا 50MP • بطارية 6000mAh | deal
+Xiaomi | Redmi 15C 4G (8/256GB) | 165 | شاشة 6.9 بوصة • رام 8GB • ذاكرة 256GB • بطارية 6000mAh | hot
+Xiaomi | Redmi 15 4G (6/128GB) | 165 | شاشة 6.9 بوصة • معالج Snapdragon 685 • بطارية عملاقة 7000mAh |
+Xiaomi | Redmi 15 4G (8/256GB) | 205 | شاشة 6.9 بوصة • معالج Snapdragon 685 • بطارية 7000mAh |
+Xiaomi | Redmi 15 5G (8/256GB) | 230 | دعم 5G • معالج Snapdragon 6s Gen 3 • بطارية 7000mAh |
+Xiaomi | Redmi 17 4G (4/128GB) | 157 | شاشة 6.9 بوصة • معالج Helio G91 Ultra • بطارية 7500mAh | new
+Xiaomi | Redmi Note 15 4G (6/128GB) | 215 | شاشة 6.77 بوصة AMOLED • كاميرا 108MP • بطارية 6000mAh |
+Xiaomi | Redmi Note 15 4G (8/256GB) | 242 | شاشة 6.77 بوصة AMOLED • كاميرا 108MP • ذاكرة 256GB | hot
+Xiaomi | Redmi Note 15 Pro 4G (8/256GB) | 295 | شاشة AMOLED • كاميرا 200MP • بطارية 6500mAh |
+Xiaomi | Redmi Note 15 Pro 5G (8/256GB) | 320 | شاشة 6.83 بوصة AMOLED • Dimensity 7400 Ultra • كاميرا 200MP |
+Xiaomi | Redmi Note 15 Pro+ (8/256GB) | 365 | معالج Snapdragon 7s Gen 4 • كاميرا 200MP • بطارية 6500mAh | deal
+Xiaomi | Redmi Note 17 4G (8/256GB) | 250 | شاشة 6.99 بوصة AMOLED • بطارية 7700mAh • Snapdragon 6s Gen 2 | new
+Xiaomi | Redmi Note 17 Pro (8/256GB) | 325 | شاشة 6.83 بوصة AMOLED • بطارية 8340mAh • Snapdragon 6s Gen 4 | new
+Xiaomi | Redmi Note 17 Pro Max (8/256GB) | 410 | بطارية خارقة 10000mAh • شاشة AMOLED • Snapdragon 6 Gen 5 | new
+Xiaomi | Xiaomi 15T (12/512GB) | 500 | شاشة 6.83 بوصة AMOLED • Dimensity 8400 Ultra • كاميرات لايكا 50MP |
+Xiaomi | Xiaomi 17T (12/256GB) | 505 | شاشة AMOLED • Dimensity 8500 Ultra • بطارية 6500mAh | new
+Xiaomi | Xiaomi 17T Pro (12/512GB) | 690 | معالج Dimensity 9500 (3nm) • بطارية 7000mAh • كاميرا احترافية | new
+Xiaomi | Xiaomi 17 Ultra (16/512GB) | 1100 | Snapdragon 8 Elite Gen 5 • كاميرا 200MP • رام 16GB | new
+
+# --- POCO ---
+Poco | Poco C81 Pro (4/128GB) | 128 | شاشة 6.9 بوصة • بطارية 6000mAh • أداء عملي للاستخدام اليومي |
+Poco | Poco C85 4G (6/128GB) | 140 | شاشة 6.9 بوصة • Helio G81 Ultra • كاميرا 50MP • بطارية 6000mAh |
+Poco | Poco C85 4G (8/256GB) | 162 | شاشة 6.9 بوصة • ذاكرة 256GB • بطارية 6000mAh | deal
+Poco | Poco C95 Pro (6/128GB) | 190 | بطارية 7500mAh • معالج Helio G91 Ultra • كاميرا 50MP | new
+Poco | Poco M8 (8/256GB) | 240 | شاشة 6.77 بوصة AMOLED • Snapdragon 6 Gen 3 • بطارية 5520mAh |
+Poco | Poco M8 Pro (12/512GB) | 350 | شاشة 6.83 بوصة AMOLED • Snapdragon 7s Gen 4 • بطارية 6500mAh | hot
+Poco | Poco X8 (8/256GB) | 305 | شاشة AMOLED • بطارية 8340mAh • Snapdragon 6s Gen 4 | new
+Poco | Poco X8 Pro (8/256GB) | 400 | هاتف ألعاب قوي • Dimensity 8500 Ultra • بطارية 6500mAh | hot
+Poco | Poco X8 Pro Max (12/256GB) | 510 | بطارية 8500mAh • Dimensity 9500s (3nm) • شاشة AMOLED | new
+Poco | Poco F8 Pro (12/256GB) | 520 | معالج Snapdragon 8 Elite • شاشة AMOLED • بطارية 6210mAh | deal
+Poco | Poco F8 Ultra (12/256GB) | 720 | Snapdragon 8 Elite Gen 5 • كاميرا ثلاثية 50MP • بطارية 6500mAh |
+Poco | Poco F9 Ultra (12/256GB) | 780 | وحش الألعاب • Snapdragon 8 Elite Gen 5 • بطارية 8050mAh • كاميرا 200MP | new
+
+# --- HONOR ---
+Honor | Honor X5c Plus (4/128GB) | 135 | شاشة كبيرة مريحة للعين • بطارية طويلة الأمد • تصميم أنيق |
+Honor | Honor X6c (6/128GB) | 158 | ذاكرة 128GB • كاميرا 50MP • شحن سريع |
+Honor | Honor X7d (6/256GB) | 205 | مقاومة عالية للصدمات • بطارية قوية • ذاكرة 256GB |
+Honor | Honor X8d (6/256GB) | 250 | تصميم نحيف وشاشة AMOLED ساطعة • كاميرا عالية الدقة |
+Honor | Honor X9d (8/256GB) | 345 | شاشة منحنية مقاومة للكسر • بطارية عملاقة • أداء ممتاز | hot
+Honor | Honor 400 (8/512GB) | 360 | كاميرا بورتريه احترافية • ذاكرة 512GB • شاشة AMOLED | deal
+Honor | Honor 600 Lite 5G (8/256GB) | 280 | دعم 5G • تصميم عصري • شاشة عالية التردد | new
+Honor | Honor 600 Pro (12/512GB) | 730 | أداء رائد • كاميرات احترافية • شحن فائق السرعة | new
+Honor | Honor Magic 8 Pro (12/512GB) | 940 | هاتف الفئة الرائدة من هونر • كاميرات متفوقة وذكاء اصطناعي | new
+
+# --- REALME ---
+Realme | Realme Note 60x (4/128GB) | 122 | هيكل مقوّى مقاوم للصدمات • بطارية 5000mAh |
+Realme | Realme C75 (8/256GB) | 185 | مقاوم للماء والغبار IP69 • ذاكرة 256GB • بطارية قوية | hot
+Realme | Realme 15 (12/256GB) | 335 | شاشة AMOLED 120Hz • رام 12GB • شحن فائق السرعة | new
+Realme | Realme GT 7T 5G Gaming (12/256GB) | 430 | مخصص للألعاب الثقيلة • تبريد متطور • شحن فائق | deal
+
+# --- INFINIX & TECNO ---
+Infinix | Infinix Smart 20 (4/128GB) | 138 | شاشة 120Hz • بطارية 5000mAh • قيمة ممتازة مقابل السعر |
+Infinix | Infinix Hot 50 5G (8/256GB) | 198 | دعم 5G • تصميم نحيف جداً • ذاكرة 256GB |
+Infinix | Infinix Hot 70 (6/256GB) | 240 | شاشة سلسة 120Hz • كاميرا محسّنة • بطارية كبيرة | new
+Infinix | Infinix Note 60 Pro (8/256GB) | 375 | شحن سريع ولاسلكي • شاشة AMOLED • صوت ستيريو | new
+Tecno | Tecno Spark Go (3/128GB) | 135 | اقتصادي وعملي مع ذاكرة 128GB وبطارية يوم كامل |
+Tecno | Tecno Spark 50 (4/256GB) | 180 | ذاكرة 256GB • كاميرا 50MP • شاشة واسعة |
+Tecno | Tecno Pova Curve 2 | 340 | شاشة منحنية AMOLED • بطارية ضخمة لعشاق الألعاب | new
+Tecno | Tecno Camon 50 Pro | 365 | كاميرا متطورة للتصوير الليلي • تصميم فاخر | hot

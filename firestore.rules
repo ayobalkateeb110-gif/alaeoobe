@@ -1,16 +1,49 @@
 rules_version = '2';
 service cloud.firestore {
-  match /databases/{db}/documents {
-    function isAdmin() { return request.auth != null && request.auth.uid == 'ضع_هنا_UID_المالك'; }
-
-    match /catalog/{id} { allow read: if true; allow write: if isAdmin(); }
-    match /config/{d} { allow read: if true; allow write: if isAdmin(); }
-    match /repairs/{code} { allow get: if true; allow write: if isAdmin(); }
-    match /orders/{id} {
-      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid && request.resource.data.status == 0;
-      allow read: if request.auth != null && (resource.data.uid == request.auth.uid || isAdmin());
-      allow update: if isAdmin();
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
     }
-    match /users/{uid} { allow read, write: if request.auth != null && request.auth.uid == uid; }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.uid == 'ضع_هنا_UID_المالك';
+    }
+
+    // الكتالوج وتعديلات المنتجات عن بُعد
+    match /catalog/{productId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // إعدادات التطبيق (سعر الصرف، شريط العروض، التنبيهات العامة)
+    match /config/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // تذاكر الصيانة: السماح بالاستعلام بالكود فقط (منع استعراض بقية الزبائن)
+    match /repairs/{code} {
+      allow get: if true;
+      allow list, write: if isAdmin();
+    }
+
+    // طلبات العملاء
+    match /orders/{orderId} {
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 0
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.totalUsd is number
+        && request.resource.data.totalUsd >= 0;
+      allow read: if isSignedIn()
+        && (resource.data.uid == request.auth.uid || isAdmin());
+      allow update, delete: if isAdmin();
+    }
+
+    // بيانات المستخدمين ورموز الإشعارات
+    match /users/{uid} {
+      allow read, write: if isSignedIn() && request.auth.uid == uid;
+    }
   }
 }
