@@ -4,3 +4,49 @@
 572 جوهرة|5.77
 1166 جوهرة|11.29
 2200 جوهرة|22.59
+#شحن الألعاب
+شدات PUBG Mobile|0
+جواكر Jawaker توكنز|0
+Mobile Legends ألماس|0
+Genshin Impact|0
+Valorant|0
+Roblox|0
+8Ball Pool|0
+Delta Force|0
+Lords Mobile|0
+Honor of Kings|0
+Blood Strike|0
+Whiteout Survival|0
+Guns of Glory|0
+Identity V|0
+Age of Empires Mobile|0
+Revenge of Sultans|0
+يلا فزعة|0
+Yalla Ludo|0
+Ludo Club|0
+King Shot|0
+Super SUS|0
+#برامج الدردشة
+Soul Chill|0
+Yaahlan Chat|0
+Sugo Chat|0
+Amar Chat|0
+Junko|0
+So Match|0
+Taka Chat|0
+Zaffa Live|0
+#أرصدة وبطاقات
+رصيد سيرياتيل|0
+رصيد MTN|0
+بطاقة Google Play|0
+بطاقة iTunes|0
+بطاقة Steam|0
+بطاقة PlayStation|0
+Razer Gold|0
+#اشتراكات وخدمات
+اشتراك VPN|0
+اشتراكات الذكاء الاصطناعي|0
+اشتراكات شاشات IPTV|0
+رقم افتراضي لتفعيل التطبيقات OTP|0
+خدمات إنستغرام: متابعين ولايكات ومشاهدات|0
+نجوم تيليجرام|0
