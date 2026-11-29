@@ -3,7 +3,7 @@ name: Build Flutter APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [ main, master ]
 
 jobs:
   build:
@@ -12,27 +12,39 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Ensure Dart files are inside lib/
-        run: |
-          mkdir -p lib
-          if [ ! -f lib/main.dart ]; then
-            find . -maxdepth 3 -name "*.dart" -not -path "./lib/*" -exec mv {} lib/ \;
-          fi
-          ls -la lib/
-
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'zulu'
+          distribution: 'temurin'
           java-version: '17'
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
+          cache: true
 
-      - name: Generate Android platform files
-        run: flutter create . --platforms=android --org com.ayoubi
+      - name: Generate and configure Android files
+        run: |
+          if [ ! -d "android" ]; then
+            flutter create . --platforms=android --org com.ayoubi --project-name ayoubi_app
+          fi
+          rm -f test/widget_test.dart
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ]; then
+            sed -i 's/android:label="[^"]*"/android:label="مركز الأيوبي"/' "$MANIFEST"
+            if ! grep -q "android.permission.INTERNET" "$MANIFEST"; then
+              sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' "$MANIFEST"
+            fi
+          fi
+          GRADLE_KTS="android/app/build.gradle.kts"
+          GRADLE_GROOVY="android/app/build.gradle"
+          if [ -f "$GRADLE_KTS" ]; then
+            sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/' "$GRADLE_KTS"
+          elif [ -f "$GRADLE_GROOVY" ]; then
+            sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/' "$GRADLE_GROOVY"
+            sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/' "$GRADLE_GROOVY"
+          fi
 
       - name: Get dependencies
         run: flutter pub get
