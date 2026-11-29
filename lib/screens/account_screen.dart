@@ -5,9 +5,11 @@ import '../core/formatters.dart';
 import '../models/order_model.dart';
 import '../providers/app_state.dart';
 import '../services/whatsapp_service.dart';
+import '../widgets/cart_action_button.dart';
 import '../widgets/product_card.dart';
 import '../widgets/status_badge.dart';
 import 'admin/admin_dashboard_screen.dart';
+import 'faq_screen.dart';
 
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
@@ -43,7 +45,9 @@ class _AccountScreenState extends State<AccountScreen> {
     try {
       if (_isRegister) {
         await app.auth.register(
-          name: _nameCtrl.text.trim().isEmpty ? 'عميل مركز الأيوبي' : _nameCtrl.text.trim(),
+          name: _nameCtrl.text.trim().isEmpty
+              ? 'عميل مركز الأيوبي'
+              : _nameCtrl.text.trim(),
           email: _emailCtrl.text.trim(),
           password: _passCtrl.text,
         );
@@ -66,14 +70,17 @@ class _AccountScreenState extends State<AccountScreen> {
     final app = context.watch<AppState>();
     final user = app.user;
     final favs = app.favoriteProducts;
+    final recents = app.recentlyViewedProducts;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('حسابي والإعدادات')),
+      appBar: AppBar(
+        title: const Text('حسابي والإعدادات'),
+        actions: const [CartActionButton()],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // بطاقة الحساب / تسجيل الدخول
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -156,7 +163,7 @@ class _AccountScreenState extends State<AccountScreen> {
                       Text(
                         app.isFirebaseReady
                             ? 'سجّل الدخول لمتابعة طلباتك واستلام التنبيهات الفورية.'
-                            : 'يعمل التطبيق حالياً بوضع الضيف (الطلب عبر واتساب). فعّل Firebase من SETUP_AR.md لتفعيل الحسابات.',
+                            : 'يعمل التطبيق حالياً بوضع الضيف (الطلب عبر واتساب).',
                         style: const TextStyle(color: Colors.grey, fontSize: 12.5),
                       ),
                       const SizedBox(height: 12),
@@ -215,7 +222,63 @@ class _AccountScreenState extends State<AccountScreen> {
                   ),
           ),
 
-          // طلباتي السابقة (للمسجّلين)
+          // زر الأسئلة الشائعة (FAQ)
+          const SizedBox(height: 14),
+          Material(
+            color: isDark ? const Color(0xFF151E32) : Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            child: ListTile(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(
+                  color: isDark ? const Color(0xFF23304A) : const Color(0xFFE2E8F0),
+                ),
+              ),
+              leading: CircleAvatar(
+                backgroundColor: Theme.of(context).colorScheme.primary.withAlpha(28),
+                child: Icon(Icons.help_outline_rounded,
+                    color: Theme.of(context).colorScheme.primary),
+              ),
+              title: const Text('الأسئلة الشائعة (FAQ)',
+                  style: TextStyle(fontWeight: FontWeight.w800)),
+              subtitle: const Text('الكفالة، الشاشات، الشحن، الـ IMEI وتتبع الصيانة',
+                  style: TextStyle(fontSize: 12)),
+              trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const FaqScreen()),
+              ),
+            ),
+          ),
+
+          // سجل التصفح السريع (شاهدت مؤخراً)
+          if (recents.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'شاهدتَ مؤخراً (${recents.length})',
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                  ),
+                ),
+                TextButton(
+                  onPressed: app.clearRecentlyViewed,
+                  child: const Text('مسح السجل'),
+                ),
+              ],
+            ),
+            SizedBox(
+              height: 245,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: recents.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 12),
+                itemBuilder: (_, i) => ProductCard(product: recents[i], width: 165),
+              ),
+            ),
+          ],
+
           if (user != null && app.isFirebaseReady) ...[
             const SizedBox(height: 18),
             const Text(
@@ -230,7 +293,8 @@ class _AccountScreenState extends State<AccountScreen> {
                 if (orders.isEmpty) {
                   return const Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
-                    child: Text('لا توجد طلبات مسجلة حتى الآن.', style: TextStyle(color: Colors.grey)),
+                    child: Text('لا توجد طلبات مسجلة حتى الآن.',
+                        style: TextStyle(color: Colors.grey)),
                   );
                 }
                 return Column(
@@ -284,7 +348,6 @@ class _AccountScreenState extends State<AccountScreen> {
             ),
           ],
 
-          // المفضلة
           if (favs.isNotEmpty) ...[
             const SizedBox(height: 18),
             Text(
@@ -303,7 +366,6 @@ class _AccountScreenState extends State<AccountScreen> {
             ),
           ],
 
-          // تفضيلات التطبيق (المظهر والعملة)
           const SizedBox(height: 20),
           const Text(
             'تفضيلات العرض',
@@ -349,7 +411,6 @@ class _AccountScreenState extends State<AccountScreen> {
             ),
           ),
 
-          // بطاقة معلومات المركز
           const SizedBox(height: 20),
           Container(
             padding: const EdgeInsets.all(16),
@@ -363,11 +424,30 @@ class _AccountScreenState extends State<AccountScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  Cfg.centerName,
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        Cfg.centerName,
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                    Text(
+                      'v${Cfg.appVersion}',
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 6),
+                const Row(
+                  children: [
+                    Icon(Icons.phone_rounded, size: 18, color: Colors.grey),
+                    SizedBox(width: 6),
+                    Text(Cfg.callPhone,
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                  ],
+                ),
+                const SizedBox(height: 4),
                 const Row(
                   children: [
                     Icon(Icons.location_on_outlined, size: 18, color: Colors.grey),
@@ -396,8 +476,10 @@ class _AccountScreenState extends State<AccountScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: FilledButton.icon(
-                        style: FilledButton.styleFrom(backgroundColor: const Color(0xFF16A34A)),
-                        onPressed: () => WhatsAppService.openChat('مرحباً ${Cfg.centerName}'),
+                        style: FilledButton.styleFrom(
+                            backgroundColor: const Color(0xFF16A34A)),
+                        onPressed: () =>
+                            WhatsAppService.openChat('مرحباً ${Cfg.centerName}'),
                         icon: const Icon(Icons.chat_rounded, size: 18),
                         label: const Text('واتساب'),
                       ),

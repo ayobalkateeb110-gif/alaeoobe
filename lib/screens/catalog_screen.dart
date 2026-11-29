@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/product.dart';
 import '../providers/app_state.dart';
+import '../widgets/cart_action_button.dart';
 import '../widgets/product_card.dart';
 
 enum _SortOption { defaultOrder, priceLowHigh, priceHighLow }
@@ -16,6 +17,12 @@ class CatalogScreen extends StatefulWidget {
 }
 
 class _CatalogScreenState extends State<CatalogScreen> {
+  static const List<ProductCategory> _storeCategories = [
+    ProductCategory.phones,
+    ProductCategory.accessories,
+    ProductCategory.digitalServices,
+  ];
+
   final TextEditingController _searchCtrl = TextEditingController();
   ProductCategory? _selectedCategory;
   String? _selectedBrand;
@@ -25,7 +32,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
   @override
   void initState() {
     super.initState();
-    _selectedCategory = widget.initialCategory;
+    if (widget.initialCategory != null &&
+        _storeCategories.contains(widget.initialCategory)) {
+      _selectedCategory = widget.initialCategory;
+    }
   }
 
   @override
@@ -39,9 +49,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
     final app = context.watch<AppState>();
     final query = _searchCtrl.text.trim().toLowerCase();
 
+    final storeProducts = app.products
+        .where((p) => _storeCategories.contains(p.category))
+        .toList();
+
     final categoryProducts = _selectedCategory == null
-        ? app.products
-        : app.products.where((p) => p.category == _selectedCategory).toList();
+        ? storeProducts
+        : storeProducts.where((p) => p.category == _selectedCategory).toList();
 
     final brands = categoryProducts.map((p) => p.brand).toSet().toList()..sort();
     if (_selectedBrand != null && !brands.contains(_selectedBrand)) {
@@ -52,7 +66,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
       if (_onlyAvailable && !p.available) return false;
       if (_selectedBrand != null && p.brand != _selectedBrand) return false;
       if (query.isNotEmpty) {
-        final hay = '${p.name} ${p.brand} ${p.description} ${p.category.label}'.toLowerCase();
+        final hay =
+            '${p.name} ${p.brand} ${p.description} ${p.category.label}'.toLowerCase();
         return hay.contains(query);
       }
       return true;
@@ -70,8 +85,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_selectedCategory?.label ?? 'كتالوج المركز الشامل'),
+        title: Text(_selectedCategory?.label ?? 'الخدمات والمنتجات'),
         actions: [
+          const CartActionButton(),
           PopupMenuButton<_SortOption>(
             tooltip: 'ترتيب النتائج',
             icon: const Icon(Icons.sort_rounded),
@@ -95,14 +111,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
       ),
       body: Column(
         children: [
-          // حقل البحث
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
             child: TextField(
               controller: _searchCtrl,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                hintText: 'ابحث عن هاتف، شدات ببجي، FRP، شاحن، شاشة...',
+                hintText: 'ابحث عن هاتف، شاحن، سماعة، شدات ببجي، اشتراكات...',
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _searchCtrl.text.isNotEmpty
                     ? IconButton(
@@ -117,7 +132,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             ),
           ),
 
-          // شريط الفئات
+          // شريط أقسام الخدمات (الأجهزة، الإكسسوارات، الشحن والتفعيلات الرقمية)
           SizedBox(
             height: 44,
             child: ListView(
@@ -135,12 +150,16 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     }),
                   ),
                 ),
-                ...ProductCategory.values.map((cat) {
+                ..._storeCategories.map((cat) {
                   return Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 3),
                     child: ChoiceChip(
                       avatar: Icon(cat.icon, size: 16, color: cat.color),
-                      label: Text(cat.shortLabel),
+                      label: Text(
+                        cat == ProductCategory.digitalServices
+                            ? 'الشحن والتفعيلات الرقمية'
+                            : cat.label,
+                      ),
                       selected: _selectedCategory == cat,
                       onSelected: (_) => setState(() {
                         _selectedCategory = cat;
@@ -153,7 +172,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
             ),
           ),
 
-          // شريط الماركات والتوفر
           if (brands.length > 1)
             SizedBox(
               height: 42,
@@ -191,13 +209,16 @@ class _CatalogScreenState extends State<CatalogScreen> {
               children: [
                 Text(
                   'عدد النتائج: ${filtered.length}',
-                  style: const TextStyle(fontSize: 12.5, color: Colors.grey, fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    color: Colors.grey,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
             ),
           ),
 
-          // شبكة المنتجات
           Expanded(
             child: filtered.isEmpty
                 ? const Center(

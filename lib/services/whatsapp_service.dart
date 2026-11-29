@@ -6,22 +6,33 @@ import '../models/product.dart';
 
 class WhatsAppService {
   static Future<bool> openChat(String message, {String? customPhone}) async {
-    final phone = (customPhone ?? Cfg.whatsappPhone).replaceAll(RegExp(r'[^0-9]'), '');
-    final uri = Uri.parse(
-      'https://wa.me/$phone?text=${Uri.encodeComponent(message)}',
-    );
-    if (await canLaunchUrl(uri)) {
-      return launchUrl(uri, mode: LaunchMode.externalApplication);
+    final raw = (customPhone ?? Cfg.whatsappPhone).replaceAll(RegExp(r'[^0-9]'), '');
+    final phone = raw.startsWith('09') ? '963${raw.substring(1)}' : raw;
+    final encoded = Uri.encodeComponent(message);
+
+    // المحاولة الأولى: فتح تطبيق واتساب مباشرة
+    final nativeUri = Uri.parse('whatsapp://send?phone=$phone&text=$encoded');
+    try {
+      final launched = await launchUrl(nativeUri, mode: LaunchMode.externalApplication);
+      if (launched) return true;
+    } catch (_) {}
+
+    // المحاولة الثانية: رابط wa.me الرسمي عبر المتصفح/واتساب
+    final webUri = Uri.parse('https://wa.me/$phone?text=$encoded');
+    try {
+      return await launchUrl(webUri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      return false;
     }
-    return false;
   }
 
   static Future<bool> callCenter() async {
-    final uri = Uri.parse('tel:${Cfg.displayPhone.replaceAll(' ', '')}');
-    if (await canLaunchUrl(uri)) {
-      return launchUrl(uri);
+    final uri = Uri(scheme: 'tel', path: Cfg.callPhone);
+    try {
+      return await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      return false;
     }
-    return false;
   }
 
   static Future<bool> inquireProduct(Product product, double exchangeRate) {
@@ -31,7 +42,7 @@ class WhatsAppService {
     final msg = '''
 مرحباً ${Cfg.centerName} 👋
 أرغب بالاستفسار / الطلب عن:
-• المنتج: ${product.name}
+• الخدمة / المنتج: ${product.name}
 • القسم: ${product.category.label} (${product.brand})
 • السعر المعروض: $priceLine
 ''';
@@ -64,7 +75,9 @@ class WhatsAppService {
     }
     buffer.writeln('');
     if (totalUsd > 0) {
-      buffer.writeln('الإجمالي التقديري: ${Formatters.usd(totalUsd)} (${Formatters.syp(totalUsd, exchangeRate)})');
+      buffer.writeln(
+        'الإجمالي التقديري: ${Formatters.usd(totalUsd)} (${Formatters.syp(totalUsd, exchangeRate)})',
+      );
     }
     if (generalNote.trim().isNotEmpty) {
       buffer.writeln('ملاحظات إضافية: ${generalNote.trim()}');

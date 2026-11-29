@@ -5,20 +5,24 @@ import '../core/formatters.dart';
 import '../models/product.dart';
 import '../providers/app_state.dart';
 import '../services/whatsapp_service.dart';
-import '../widgets/product_card.dart';
+import '../widgets/cart_action_button.dart';
 import '../widgets/promo_carousel.dart';
 import '../widgets/status_badge.dart';
 
 class HomeScreen extends StatelessWidget {
-  final ValueChanged<ProductCategory> onOpenCategory;
-  final VoidCallback onOpenAllCatalog;
+  final ValueChanged<ProductCategory> onOpenServiceCategory;
+  final VoidCallback onOpenAllServices;
+  final VoidCallback onOpenSoftware;
   final VoidCallback onOpenRepairs;
+  final VoidCallback onOpenAccount;
 
   const HomeScreen({
     super.key,
-    required this.onOpenCategory,
-    required this.onOpenAllCatalog,
+    required this.onOpenServiceCategory,
+    required this.onOpenAllServices,
+    required this.onOpenSoftware,
     required this.onOpenRepairs,
+    required this.onOpenAccount,
   });
 
   @override
@@ -33,9 +37,64 @@ class HomeScreen extends StatelessWidget {
       );
     }
 
-    final deals = app.deals;
-    final newArrivals = app.newArrivals;
-    final popular = app.popularItems;
+    final phonesCount = app.byCategory(ProductCategory.phones).length;
+    final accCount = app.byCategory(ProductCategory.accessories).length;
+    final digitalCount = app.byCategory(ProductCategory.digitalServices).length;
+    final softwareCount = app.byCategory(ProductCategory.softwareServices).length;
+    final maintenanceCount = app.byCategory(ProductCategory.screens).length +
+        app.byCategory(ProductCategory.hardwareRepair).length;
+
+    final sections = [
+      _HomeSectionTile(
+        title: 'الأجهزة الذكية',
+        subtitle: 'سامسونج، آيفون، شاومي، بوكو وهونر بأحدث أسعار السوق',
+        badge: '$phonesCount جهاز',
+        icon: Icons.smartphone_rounded,
+        color: const Color(0xFF2563EB),
+        onTap: () => onOpenServiceCategory(ProductCategory.phones),
+      ),
+      _HomeSectionTile(
+        title: 'الإكسسوارات',
+        subtitle: 'شواحن أصلية، باور بانك، سماعات وكفرات حماية',
+        badge: '$accCount منتج',
+        icon: Icons.headphones_rounded,
+        color: const Color(0xFF0891B2),
+        onTap: () => onOpenServiceCategory(ProductCategory.accessories),
+      ),
+      _HomeSectionTile(
+        title: 'الشحن والبطاقات',
+        subtitle: 'ببجي، فري فاير، جواكر، تيليغرام، نتفلكس وشاهد',
+        badge: '$digitalCount خدمة',
+        icon: Icons.sports_esports_rounded,
+        color: const Color(0xFF7C3AED),
+        onTap: () => onOpenServiceCategory(ProductCategory.digitalServices),
+      ),
+      _HomeSectionTile(
+        title: 'السوفتوير والسيرفرات',
+        subtitle: 'FRP، آيكلود، إصلاح IMEI، نقل بيانات عن بُعد وبالمركز',
+        badge: '$softwareCount خدمة',
+        icon: Icons.memory_rounded,
+        color: const Color(0xFFEA580C),
+        onTap: onOpenSoftware,
+      ),
+      _HomeSectionTile(
+        title: 'الصيانة والشاشات',
+        subtitle: 'شاشات، قطع غيار، هاردوير وتتبع مباشر لجهازك',
+        badge: '$maintenanceCount خدمة',
+        icon: Icons.build_circle_rounded,
+        color: const Color(0xFF059669),
+        onTap: onOpenRepairs,
+      ),
+      _HomeSectionTile(
+        title: 'تواصل فوري',
+        subtitle: 'استشارة مجانية أو طلب مباشر عبر واتساب المركز',
+        badge: Cfg.displayPhone,
+        icon: Icons.support_agent_rounded,
+        color: const Color(0xFF16A34A),
+        onTap: () =>
+            WhatsAppService.openChat('مرحباً ${Cfg.centerName}، لدي استفسار.'),
+      ),
+    ];
 
     return Scaffold(
       appBar: AppBar(
@@ -50,7 +109,8 @@ class HomeScreen extends StatelessWidget {
                 ),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.phone_iphone_rounded, color: Colors.white, size: 20),
+              child: const Icon(Icons.phone_iphone_rounded,
+                  color: Colors.white, size: 20),
             ),
             const SizedBox(width: 10),
             const Expanded(
@@ -71,19 +131,22 @@ class HomeScreen extends StatelessWidget {
           ],
         ),
         actions: [
+          const CartActionButton(),
           IconButton(
-            tooltip: 'بحث سريع',
-            onPressed: onOpenAllCatalog,
-            icon: const Icon(Icons.search_rounded),
+            tooltip: 'حسابي',
+            onPressed: onOpenAccount,
+            icon: const Icon(Icons.person_outline_rounded),
           ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => WhatsAppService.openChat('مرحباً ${Cfg.centerName}، لدي استفسار.'),
+        onPressed: () =>
+            WhatsAppService.openChat('مرحباً ${Cfg.centerName}، لدي استفسار.'),
         backgroundColor: const Color(0xFF16A34A),
         foregroundColor: Colors.white,
         icon: const Icon(Icons.chat_rounded),
-        label: const Text('واتساب المركز', style: TextStyle(fontWeight: FontWeight.w700)),
+        label: const Text('واتساب المركز',
+            style: TextStyle(fontWeight: FontWeight.w700)),
       ),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 92),
@@ -97,27 +160,33 @@ class HomeScreen extends StatelessWidget {
                 color: isDark ? const Color(0xFF151E32) : Colors.white,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: isDark ? const Color(0xFF23304A) : const Color(0xFFE2E8F0),
+                  color: isDark
+                      ? const Color(0xFF23304A)
+                      : const Color(0xFFE2E8F0),
                 ),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.currency_exchange_rounded, color: scheme.primary, size: 20),
+                  Icon(Icons.currency_exchange_rounded,
+                      color: scheme.primary, size: 20),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'سعر الصرف: 1\$ = ${Formatters.rate(app.exchangeRate)}',
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, fontSize: 13),
                     ),
                   ),
                   ActionChip(
                     label: Text(
                       _currencyLabel(app.currencyMode),
-                      style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+                      style: const TextStyle(
+                          fontSize: 11.5, fontWeight: FontWeight.w700),
                     ),
                     onPressed: () {
                       final next = CurrencyDisplayMode.values[
-                          (app.currencyMode.index + 1) % CurrencyDisplayMode.values.length];
+                          (app.currencyMode.index + 1) %
+                              CurrencyDisplayMode.values.length];
                       app.setCurrencyMode(next);
                     },
                   ),
@@ -126,7 +195,6 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
 
-          // تنبيه عام من المالك إن وجد
           if (app.config.announcement.trim().isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -139,12 +207,14 @@ class HomeScreen extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.campaign_rounded, color: Color(0xFFD97706)),
+                    const Icon(Icons.campaign_rounded,
+                        color: Color(0xFFD97706)),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         app.config.announcement,
-                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                        style: const TextStyle(
+                            fontSize: 12.5, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ],
@@ -152,42 +222,40 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
 
-          // شريط العروض المتحرك
           const SizedBox(height: 4),
           PromoCarousel(promos: app.config.promos),
           const SizedBox(height: 16),
 
-          // شبكة الأقسام الستة
+          // شبكة أقسام المركز المعاد تصميمها لتملأ الصفحة بأناقة ووضوح
           SectionHeader(
-            title: 'أقسام المركز',
-            actionLabel: 'الكل',
-            onAction: onOpenAllCatalog,
+            title: 'أقسام مركز الأيوبي',
+            actionLabel: 'تصفّح الخدمات',
+            onAction: onOpenAllServices,
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              itemCount: ProductCategory.values.length,
+              itemCount: sections.length,
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
-                mainAxisSpacing: 10,
-                crossAxisSpacing: 10,
-                childAspectRatio: 1.02,
+                crossAxisCount: 2,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 1.06,
               ),
               itemBuilder: (context, index) {
-                final cat = ProductCategory.values[index];
-                final count = app.byCategory(cat).length;
+                final sec = sections[index];
                 return Material(
                   color: isDark ? const Color(0xFF151E32) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(18),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(16),
-                    onTap: () => onOpenCategory(cat),
+                    borderRadius: BorderRadius.circular(18),
+                    onTap: sec.onTap,
                     child: Container(
-                      padding: const EdgeInsets.all(10),
+                      padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(18),
                         border: Border.all(
                           color: isDark
                               ? const Color(0xFF23304A)
@@ -195,29 +263,57 @@ class HomeScreen extends StatelessWidget {
                         ),
                       ),
                       child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: cat.color.withAlpha(isDark ? 50 : 25),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(cat.icon, color: cat.color, size: 24),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: sec.color.withAlpha(isDark ? 55 : 26),
+                                  borderRadius: BorderRadius.circular(13),
+                                ),
+                                child: Icon(sec.icon, color: sec.color, size: 24),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: sec.color.withAlpha(isDark ? 45 : 20),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  sec.badge,
+                                  style: TextStyle(
+                                    color: sec.color,
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 7),
+                          const Spacer(),
                           Text(
-                            cat.shortLabel,
+                            sec.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontWeight: FontWeight.w800,
-                              fontSize: 12.5,
+                              fontSize: 14.5,
                             ),
                           ),
+                          const SizedBox(height: 4),
                           Text(
-                            '$count صنف',
-                            style: const TextStyle(fontSize: 10.5, color: Colors.grey),
+                            sec.subtitle,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              color: Colors.grey,
+                              height: 1.35,
+                            ),
                           ),
                         ],
                       ),
@@ -269,12 +365,14 @@ class HomeScreen extends StatelessWidget {
                             SizedBox(height: 3),
                             Text(
                               'أدخل كود الصيانة لمعرفة المرحلة والتكلفة وتفعيل الإشعارات',
-                              style: TextStyle(color: Colors.white70, fontSize: 12),
+                              style:
+                                  TextStyle(color: Colors.white70, fontSize: 12),
                             ),
                           ],
                         ),
                       ),
-                      const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white70, size: 16),
+                      const Icon(Icons.arrow_forward_ios_rounded,
+                          color: Colors.white70, size: 16),
                     ],
                   ),
                 ),
@@ -282,38 +380,39 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
 
-          // قسم عروض اليوم
-          if (deals.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            SectionHeader(
-              title: 'عروض اليوم',
-              actionLabel: 'عرض الكل',
-              onAction: onOpenAllCatalog,
+          // شريط مزايا المركز ومعلومات التواصل السريع
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: isDark ? const Color(0xFF151E32) : Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: isDark
+                      ? const Color(0xFF23304A)
+                      : const Color(0xFFE2E8F0),
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: const [
+                  _TrustChip(
+                      icon: Icons.verified_rounded,
+                      label: 'ضمان موثوق',
+                      color: Color(0xFF2563EB)),
+                  _TrustChip(
+                      icon: Icons.bolt_rounded,
+                      label: 'تنفيذ فوري',
+                      color: Color(0xFFD97706)),
+                  _TrustChip(
+                      icon: Icons.engineering_rounded,
+                      label: 'خبرة فنية',
+                      color: Color(0xFF059669)),
+                ],
+              ),
             ),
-            _HorizontalProductStrip(products: deals),
-          ],
-
-          // قسم وصل حديثاً
-          if (newArrivals.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            SectionHeader(
-              title: 'وصل حديثاً',
-              actionLabel: 'عرض الكل',
-              onAction: onOpenAllCatalog,
-            ),
-            _HorizontalProductStrip(products: newArrivals),
-          ],
-
-          // قسم الأكثر طلباً
-          if (popular.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            SectionHeader(
-              title: 'الأكثر طلباً في المركز',
-              actionLabel: 'عرض الكل',
-              onAction: onOpenAllCatalog,
-            ),
-            _HorizontalProductStrip(products: popular),
-          ],
+          ),
         ],
       ),
     );
@@ -331,25 +430,47 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class _HorizontalProductStrip extends StatelessWidget {
-  final List<Product> products;
+class _HomeSectionTile {
+  final String title;
+  final String subtitle;
+  final String badge;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
 
-  const _HorizontalProductStrip({required this.products});
+  const _HomeSectionTile({
+    required this.title,
+    required this.subtitle,
+    required this.badge,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
+}
+
+class _TrustChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  const _TrustChip({
+    required this.icon,
+    required this.label,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 248,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        itemCount: products.length > 12 ? 12 : products.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 12),
-        itemBuilder: (context, index) => ProductCard(
-          product: products[index],
-          width: 170,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, color: color, size: 22),
+        const SizedBox(height: 4),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
         ),
-      ),
+      ],
     );
   }
 }

@@ -23,6 +23,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   int _qty = 1;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.productId.isNotEmpty) {
+        context.read<AppState>().recordViewed(widget.productId);
+      }
+    });
+  }
+
+  @override
   void dispose() {
     _noteCtrl.dispose();
     super.dispose();
@@ -117,7 +127,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // صورة المنتج
           Container(
             height: 220,
             width: double.infinity,
@@ -143,7 +152,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           ),
           const SizedBox(height: 16),
 
-          // الشارات
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -176,7 +184,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           ),
           const SizedBox(height: 14),
 
-          // بطاقة السعر المزدوج
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -211,7 +218,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     ],
                   ),
                 ),
-                // محدد الكمية
                 Row(
                   children: [
                     IconButton.filledTonal(
@@ -249,7 +255,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             const SizedBox(height: 18),
           ],
 
-          // حقل ملاحظات (مفيد جداً لـ Player ID أو IMEI أو لون الهاتف)
           Text(
             needsIdentifier
                 ? 'بيانات التنفيذ (Player ID / IMEI / السيريال)'
@@ -262,7 +267,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             maxLines: 2,
             decoration: InputDecoration(
               hintText: needsIdentifier
-                  ? 'مثال: Player ID: 5123456789 أو IMEI الجهاز...'
+                  ? 'مثال: Player ID: 5123456789 أو IMEI الجهاز (*#06#)...'
                   : 'مثال: اللون الأسود، مع لاصق حماية...',
             ),
           ),

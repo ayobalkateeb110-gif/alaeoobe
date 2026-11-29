@@ -6,7 +6,7 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return isSignedIn() && request.auth.uid == 'ضع_هنا_UID_المالك';
+      return isSignedIn() && request.auth.uid == 'By1gwyAhuvP1xSX6M4mGDaIvvEn1';
     }
 
     // الكتالوج وتعديلات المنتجات عن بُعد

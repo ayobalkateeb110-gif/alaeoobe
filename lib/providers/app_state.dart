@@ -23,6 +23,7 @@ class AppState extends ChangeNotifier {
   ThemeMode _themeMode = ThemeMode.system;
   CurrencyDisplayMode _currencyMode = CurrencyDisplayMode.both;
   Set<String> _favoriteIds = {};
+  List<String> _recentIds = [];
   bool _isLoading = true;
   User? _user;
 
@@ -41,17 +42,13 @@ class AppState extends ChangeNotifier {
   bool get isAdmin => auth.isAdmin;
   bool get isFirebaseReady => firestore.isReady;
 
-  List<Product> get deals =>
-      _mergedProducts.where((p) => p.available && p.tag == ProductTag.deal).toList();
-
-  List<Product> get newArrivals =>
-      _mergedProducts.where((p) => p.available && p.tag == ProductTag.newArrival).toList();
-
-  List<Product> get popularItems =>
-      _mergedProducts.where((p) => p.available && p.tag == ProductTag.hot).toList();
-
   List<Product> get favoriteProducts =>
       _mergedProducts.where((p) => _favoriteIds.contains(p.id)).toList();
+
+  List<Product> get recentlyViewedProducts {
+    final byId = {for (final p in _mergedProducts) p.id: p};
+    return _recentIds.map((id) => byId[id]).whereType<Product>().toList();
+  }
 
   List<Product> byCategory(ProductCategory cat) =>
       _mergedProducts.where((p) => p.category == cat).toList();
@@ -98,7 +95,6 @@ class AppState extends ChangeNotifier {
       result.add(ov != null ? p.applyOverride(ov) : p);
     }
 
-    // إضافة المنتجات المضافة عن بُعد من لوحة المالك
     for (final entry in _overrides.entries) {
       if (!localIds.contains(entry.key) && entry.value['isRemoteOnly'] == true) {
         result.insert(0, Product.fromRemoteFirestore(entry.key, entry.value));
@@ -117,8 +113,27 @@ class AppState extends ChangeNotifier {
     _currencyMode = CurrencyDisplayMode
         .values[currIdx.clamp(0, CurrencyDisplayMode.values.length - 1)];
 
-    final favs = prefs.getStringList('favorites') ?? const [];
-    _favoriteIds = favs.toSet();
+    _favoriteIds = (prefs.getStringList('favorites') ?? const []).toSet();
+    _recentIds = List<String>.from(prefs.getStringList('recently_viewed') ?? const []);
+  }
+
+  Future<void> recordViewed(String productId) async {
+    if (productId.isEmpty) return;
+    _recentIds.remove(productId);
+    _recentIds.insert(0, productId);
+    if (_recentIds.length > 10) {
+      _recentIds = _recentIds.sublist(0, 10);
+    }
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('recently_viewed', _recentIds);
+  }
+
+  Future<void> clearRecentlyViewed() async {
+    _recentIds.clear();
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('recently_viewed');
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {

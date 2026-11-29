@@ -7,7 +7,7 @@ import 'core/theme.dart';
 import 'firebase_options.dart';
 import 'providers/app_state.dart';
 import 'providers/cart_provider.dart';
-import 'screens/main_shell.dart';
+import 'screens/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -54,7 +54,7 @@ class AyoubiApp extends StatelessWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: themeMode,
-      home: const MainShell(),
+      home: const SplashScreen(),
     );
   }
 }

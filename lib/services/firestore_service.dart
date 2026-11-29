@@ -24,12 +24,18 @@ class FirestoreService {
     required double exchangeRate,
     required List<String> promos,
     String announcement = '',
+    String latestVersion = '',
+    String updateUrl = '',
+    String updateNotes = '',
   }) async {
     if (!isReady) throw Exception('Firebase غير مفعّل بعد');
     await _db.collection('config').doc('app').set({
       'exchangeRate': exchangeRate,
       'promos': promos,
       'announcement': announcement,
+      'latestVersion': latestVersion,
+      'updateUrl': updateUrl,
+      'updateNotes': updateNotes,
       'updatedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
   }

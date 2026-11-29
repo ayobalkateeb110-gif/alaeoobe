@@ -19,6 +19,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   late TextEditingController _rateCtrl;
   late TextEditingController _promosCtrl;
   late TextEditingController _announceCtrl;
+  late TextEditingController _latestVerCtrl;
+  late TextEditingController _updateUrlCtrl;
+  late TextEditingController _updateNotesCtrl;
   bool _savingConfig = false;
 
   @override
@@ -30,6 +33,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       text: cfg.promos.map((p) => p.toLine()).join('\n'),
     );
     _announceCtrl = TextEditingController(text: cfg.announcement);
+    _latestVerCtrl = TextEditingController(text: cfg.latestVersion);
+    _updateUrlCtrl = TextEditingController(text: cfg.updateUrl);
+    _updateNotesCtrl = TextEditingController(text: cfg.updateNotes);
   }
 
   @override
@@ -37,6 +43,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     _rateCtrl.dispose();
     _promosCtrl.dispose();
     _announceCtrl.dispose();
+    _latestVerCtrl.dispose();
+    _updateUrlCtrl.dispose();
+    _updateNotesCtrl.dispose();
     super.dispose();
   }
 
@@ -61,10 +70,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             exchangeRate: rate,
             promos: promos,
             announcement: _announceCtrl.text.trim(),
+            latestVersion: _latestVerCtrl.text.trim(),
+            updateUrl: _updateUrlCtrl.text.trim(),
+            updateNotes: _updateNotesCtrl.text.trim(),
           );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم تحديث سعر الصرف والعروض لجميع الزبائن ✅')),
+        const SnackBar(content: Text('تم نشر التحديثات لجميع الزبائن بنجاح ✅')),
       );
     } catch (e) {
       if (!mounted) return;
@@ -207,7 +219,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           ],
           bottom: const TabBar(
             tabs: [
-              Tab(icon: Icon(Icons.tune_rounded), text: 'الصرف والعروض'),
+              Tab(icon: Icon(Icons.tune_rounded), text: 'الإعدادات والعروض'),
               Tab(icon: Icon(Icons.receipt_long_rounded), text: 'الطلبات'),
               Tab(icon: Icon(Icons.build_rounded), text: 'الصيانة'),
             ],
@@ -215,7 +227,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         ),
         body: TabBarView(
           children: [
-            // التبويب 1: سعر الصرف وشريط العروض
+            // التبويب 1: سعر الصرف والعروض وتنبيه التحديث الجديد
             ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -238,19 +250,49 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: _promosCtrl,
-                  maxLines: 6,
+                  maxLines: 5,
                   decoration: const InputDecoration(
                     labelText: 'شريط العروض (سطر لكل عرض: العنوان|الوصف)',
                     alignLabelWithHint: true,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                const Text(
+                  'تنبيه «تحديث جديد متوفر» للزبائن',
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _latestVerCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'رقم أحدث إصدار (مثال: 2.3.0)',
+                    prefixIcon: Icon(Icons.system_update_rounded),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _updateUrlCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'رابط تحميل الـ APK الجديد (GitHub / Drive / Telegram)',
+                    prefixIcon: Icon(Icons.link_rounded),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _updateNotesCtrl,
+                  maxLines: 2,
+                  decoration: const InputDecoration(
+                    labelText: 'وصف مختصر لما هو جديد في التحديث (اختياري)',
+                    prefixIcon: Icon(Icons.notes_rounded),
                   ),
                 ),
                 const SizedBox(height: 16),
                 FilledButton.icon(
                   onPressed: _savingConfig ? null : _saveConfig,
                   icon: const Icon(Icons.publish_rounded),
-                  label: Text(_savingConfig ? 'جاري النشر...' : 'نشر التحديثات لجميع الزبائن'),
+                  label: Text(_savingConfig ? 'جاري النشر...' : 'نشر جميع الإعدادات للزبائن'),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 OutlinedButton.icon(
                   onPressed: () {
                     showModalBottomSheet(

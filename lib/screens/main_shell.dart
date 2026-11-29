@@ -1,14 +1,15 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../core/config.dart';
 import '../models/product.dart';
 import '../providers/app_state.dart';
-import '../providers/cart_provider.dart';
 import 'account_screen.dart';
-import 'cart_screen.dart';
 import 'catalog_screen.dart';
 import 'home_screen.dart';
 import 'repair_tracking_screen.dart';
+import 'software_screen.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -19,20 +20,59 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _index = 0;
-  ProductCategory? _catalogCategory;
+  ProductCategory? _serviceCategory;
   StreamSubscription? _orderAlertSub;
   final Map<String, int> _lastKnownOrderStatuses = {};
   String? _listenedUid;
+  bool _updateDialogShown = false;
 
-  void _openCatalog({ProductCategory? category}) {
+  void _openServices({ProductCategory? category}) {
     setState(() {
-      _catalogCategory = category;
+      _serviceCategory = category;
       _index = 1;
     });
   }
 
-  void _openRepairs() {
-    setState(() => _index = 2);
+  void _openSoftware() => setState(() => _index = 2);
+  void _openRepairs() => setState(() => _index = 3);
+  void _openAccount() => setState(() => _index = 4);
+
+  void _checkUpdateDialog(AppState app) {
+    if (_updateDialogShown || !app.config.hasUpdate) return;
+    _updateDialogShown = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final cfg = app.config;
+      showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          icon: const Icon(Icons.system_update_rounded, size: 42, color: Color(0xFF2563EB)),
+          title: Text('تحديث جديد متوفر (${cfg.latestVersion})'),
+          content: Text(
+            cfg.updateNotes.trim().isNotEmpty
+                ? cfg.updateNotes.trim()
+                : 'تتوفر نسخة أحدث من تطبيق ${Cfg.centerName} بتحسينات وميزات جديدة.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('لاحقاً'),
+            ),
+            FilledButton.icon(
+              onPressed: () async {
+                Navigator.pop(ctx);
+                final uri = Uri.tryParse(cfg.updateUrl.trim());
+                if (uri != null) {
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                }
+              },
+              icon: const Icon(Icons.download_rounded),
+              label: const Text('تحميل التحديث'),
+            ),
+          ],
+        ),
+      );
+    });
   }
 
   void _ensureOrderStatusListener(AppState app) {
@@ -61,7 +101,7 @@ class _MainShellState extends State<MainShell> {
               content: Text('تحديث على طلبك: أصبحت الحالة "${o.statusLabel}"'),
               action: SnackBarAction(
                 label: 'عرض',
-                onPressed: () => setState(() => _index = 4),
+                onPressed: _openAccount,
               ),
             ),
           );
@@ -80,21 +120,23 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppState>();
-    final cartCount = context.watch<CartProvider>().totalCount;
     _ensureOrderStatusListener(app);
+    _checkUpdateDialog(app);
 
     final pages = [
       HomeScreen(
-        onOpenCategory: (cat) => _openCatalog(category: cat),
-        onOpenAllCatalog: () => _openCatalog(),
+        onOpenServiceCategory: (cat) => _openServices(category: cat),
+        onOpenAllServices: () => _openServices(),
+        onOpenSoftware: _openSoftware,
         onOpenRepairs: _openRepairs,
+        onOpenAccount: _openAccount,
       ),
       CatalogScreen(
-        key: ValueKey(_catalogCategory?.name ?? 'all'),
-        initialCategory: _catalogCategory,
+        key: ValueKey(_serviceCategory?.name ?? 'all'),
+        initialCategory: _serviceCategory,
       ),
+      const SoftwareScreen(),
       const RepairTrackingScreen(),
-      const CartScreen(),
       const AccountScreen(),
     ];
 
@@ -106,36 +148,28 @@ class _MainShellState extends State<MainShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: [
-          const NavigationDestination(
+        destinations: const [
+          NavigationDestination(
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home_rounded),
             label: 'الرئيسية',
           ),
-          const NavigationDestination(
+          NavigationDestination(
             icon: Icon(Icons.grid_view_outlined),
             selectedIcon: Icon(Icons.grid_view_rounded),
-            label: 'الكتالوج',
+            label: 'الخدمات',
           ),
-          const NavigationDestination(
+          NavigationDestination(
+            icon: Icon(Icons.memory_outlined),
+            selectedIcon: Icon(Icons.memory_rounded),
+            label: 'السوفتوير',
+          ),
+          NavigationDestination(
             icon: Icon(Icons.build_outlined),
             selectedIcon: Icon(Icons.build_rounded),
             label: 'الصيانة',
           ),
           NavigationDestination(
-            icon: Badge(
-              isLabelVisible: cartCount > 0,
-              label: Text('$cartCount'),
-              child: const Icon(Icons.shopping_bag_outlined),
-            ),
-            selectedIcon: Badge(
-              isLabelVisible: cartCount > 0,
-              label: Text('$cartCount'),
-              child: const Icon(Icons.shopping_bag_rounded),
-            ),
-            label: 'السلة',
-          ),
-          const NavigationDestination(
             icon: Icon(Icons.person_outline_rounded),
             selectedIcon: Icon(Icons.person_rounded),
             label: 'حسابي',
